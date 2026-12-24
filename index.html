@@ -1,1708 +1,1580 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0b0e" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GTA 주간" />
+  <meta name="apple-mobile-web-app-title" content="GTA 주간업데이트" />
   <title>GTA 온라인 주간 업데이트</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1e222b;
-      --surface-hover: #252a35;
-      --border: #2a2f3a;
-      --border-strong: #3a4150;
-      --text: #edf0f5;
-      --text-sub: #a3abb8;
-      --text-muted: #727b8a;
-      --accent: #6ea8fe;
-      --bonus: #d9a13b;
-      --bonus-bg: rgba(217, 161, 59, 0.14);
-      --disc: #34a872;
-      --disc-bg: rgba(52, 168, 114, 0.15);
-      --free: #5ea0ff;
-      --free-bg: rgba(94, 160, 255, 0.15);
-      --warn-bg: rgba(217, 161, 59, 0.1);
-      --warn-border: rgba(217, 161, 59, 0.35);
-      --radius: 14px;
-      --radius-sm: 10px;
-      --sticky-offset: 132px;
+      --bg: #0a0b0e;
+      --bg-elev: #111318;
+      --card: #151821;
+      --card-hover: #1b1f2b;
+      --border: #252936;
+      --border-soft: #1d212c;
+      --text: #eef0f6;
+      --muted: #98a0b3;
+      --dim: #6f778a;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --sidebar-w: 248px;
+      --dock-h: 66px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     html {
       scroll-behavior: smooth;
       background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
     }
-
     body {
       margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: radial-gradient(circle at top right, #131b26 0%, var(--bg) 42%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      font-size: 14px;
       line-height: 1.5;
-      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      overflow-x: clip;
+      min-height: 100vh;
     }
 
     button, input {
       font: inherit;
       color: inherit;
     }
-
-    .app-shell {
-      width: 100%;
-      margin: 0 auto;
-      transition: max-width 0.18s ease;
+    a {
+      color: var(--blue);
+      text-decoration: none;
     }
+    a:hover { text-decoration: underline; }
 
-    body.is-pc .app-shell {
-      max-width: 1180px;
-    }
-
-    body.is-mobile .app-shell {
-      max-width: 480px;
-    }
-
-    body.is-mobile-forced {
-      background: #0a0b0e;
-    }
-
-    body.is-mobile-forced .app-shell {
-      background: var(--bg);
+    /* 레이아웃 */
+    .app {
+      display: grid;
+      grid-template-columns: 1fr;
       min-height: 100vh;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
     }
 
-    .sticky-chrome {
+    .sidebar {
+      display: none;
+    }
+
+    .main {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--dock-h) + env(safe-area-inset-bottom) + 28px);
+      min-width: 0;
+    }
+
+    /* 모바일 상단 바 */
+    .mobile-topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(15, 17, 21, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding-top: env(safe-area-inset-top);
-    }
-
-    .top-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+      background: rgba(10, 11, 14, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      padding: 12px 16px 10px;
-    }
-
-    .title-group {
       min-width: 0;
-      flex: 1 1 200px;
     }
-
-    .app-title {
-      margin: 0;
-      font-size: 18px;
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      color: #062116;
+      background: linear-gradient(135deg, #34d399, #60a5fa);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    body.is-pc .app-title {
-      font-size: 20px;
-    }
-
-    .app-meta {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-sub);
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .segmented {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px;
-    }
-
-    .segmented button {
-      border: 0;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .segmented button.active {
-      background: var(--surface-hover);
-      color: var(--text);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-    }
-
-    .icon-btn.spinning svg {
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 16px 10px;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .search-input {
-      width: 100%;
+      gap: 6px;
       height: 36px;
+      padding: 0 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 0 34px 0 34px;
+      background: var(--bg-elev);
+      color: var(--text);
       font-size: 13px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 6px;
-      width: 24px;
-      height: 24px;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .clear-btn.visible {
-      display: inline-flex;
-    }
-
-    .search-count {
-      font-size: 12px;
-      color: var(--text-sub);
-      white-space: nowrap;
-      display: none;
-    }
-
-    .search-count.visible {
-      display: inline;
-    }
-
-    .nav-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 0 16px 10px;
-      scrollbar-width: none;
-    }
-
-    .nav-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .nav-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex: 0 0 auto;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-sub);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
     }
+    .icon-btn:hover { background: var(--card-hover); border-color: #363c4f; }
+    .icon-btn:active { transform: translateY(1px); }
+    .icon-btn.round { width: 36px; padding: 0; }
+    .icon-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .nav-pill .pill-num {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+    /* 히어로 카드 */
+    .hero {
+      background: linear-gradient(145deg, #171c28 0%, #11141c 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
     }
-
-    .nav-pill.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    .nav-pill.active .pill-num {
-      color: #4b5563;
-    }
-
-    .main-content {
-      padding: 14px 16px 24px;
+    .hero-top {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .notice-banner {
-      display: none;
+      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: #e6c57a;
-      font-size: 12px;
-    }
-
-    .notice-banner.visible {
-      display: flex;
-    }
-
-    .section-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      scroll-margin-top: var(--sticky-offset);
-      overflow: hidden;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 13px 15px;
-    }
-
-    .section-toggle {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: transparent;
-      border: 0;
-      padding: 0;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .section-count {
-      font-size: 12px;
-      color: var(--text-muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .chevron {
-      margin-left: auto;
-      color: var(--text-muted);
-      transition: transform 0.18s ease;
-      display: inline-flex;
-      flex-shrink: 0;
-    }
-
-    .section-card.is-collapsed .chevron {
-      transform: rotate(-90deg);
-    }
-
-    .section-body {
-      padding: 0 15px 15px;
-    }
-
-    .section-card.is-collapsed .section-body {
-      display: none;
-    }
-
-    .section-extra {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    /* 1. 배수 보상 (컴팩트) */
-    .bonus-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 7px;
-    }
-
-    body.is-pc .bonus-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .bonus-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      min-width: 0;
-    }
-
-    .bonus-mult {
-      flex-shrink: 0;
-      min-width: 44px;
-      text-align: center;
-      padding: 3px 7px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 800;
-      background: var(--bonus-bg);
-      color: var(--bonus);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .bonus-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .bonus-name {
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bonus-note {
-      font-size: 11px;
-      color: var(--text-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 2. 차량 */
-    .carousel-nav {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    body.is-mobile .carousel-nav.visible {
-      display: flex;
-    }
-
-    .carousel-counter {
-      font-size: 12px;
-      color: var(--text-sub);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .carousel-arrows {
-      display: inline-flex;
-      gap: 6px;
-    }
-
-    .vehicles-wrap {
-      display: grid;
-      grid-template-columns: 1fr;
       gap: 12px;
     }
-
-    body.is-pc .vehicles-wrap {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 13px;
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
     }
-
-    body.is-mobile .vehicles-wrap.is-slide {
+    .hero-period {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hero-summary {
+      margin: 12px 0 0;
+      font-size: 14px;
+      color: #c8d0e0;
+    }
+    .badge-row {
       display: flex;
-      gap: 11px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 4px;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
     }
-
-    body.is-mobile .vehicles-wrap.is-slide::-webkit-scrollbar {
-      display: none;
-    }
-
-    body.is-mobile .vehicles-wrap.is-slide .vehicle-card {
-      flex: 0 0 88%;
-      scroll-snap-align: start;
-    }
-
-    .vehicle-card {
-      background: var(--surface-2);
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
       border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+    .pill.live { color: var(--accent); border-color: rgba(52, 211, 153, 0.3); background: var(--accent-soft); }
+    .pill.cache { color: var(--gold); border-color: rgba(245, 185, 66, 0.3); background: var(--gold-soft); }
+    .pill.err { color: var(--rose); border-color: rgba(251, 113, 133, 0.3); background: var(--rose-soft); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat-box {
+      background: rgba(10, 11, 14, 0.45);
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      padding: 12px;
       min-width: 0;
     }
+    .stat-label {
+      font-size: 11px;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
 
-    .vehicle-media {
+    /* 검색 / 제어 바 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--dim);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--dim);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 16px;
+      display: none;
+    }
+    .search-clear.show { display: block; }
+
+    /* 섹션 */
+    section.block {
+      margin-bottom: 28px;
+      scroll-margin-top: 74px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 캐러셀 (16:9) */
+    .carousel {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin-bottom: 14px;
+    }
+    .carousel-track {
+      display: flex;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    .slide {
+      flex: 0 0 100%;
+      min-width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-media {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #12151b;
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #1b2230 0%, #0f131b 100%);
       overflow: hidden;
-      cursor: zoom-in;
-      padding: 0;
-      border-left: 0;
-      border-right: 0;
-      border-top: 0;
-      display: block;
     }
-
-    .vehicle-media img {
+    .slide-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-
-    .car-placeholder {
-      width: 100%;
-      height: 100%;
+    .media-fallback {
+      position: absolute;
+      inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      color: var(--text-muted);
-      padding: 12px;
+      padding: 20px;
       text-align: center;
-      background: linear-gradient(145deg, #151922, #10131a);
+      background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, 0.14), transparent 55%),
+                  linear-gradient(145deg, #171c27, #0d1016);
     }
-
-    .car-placeholder span {
+    .media-fallback .fb-tag {
       font-size: 11px;
-      max-width: 90%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
-
-    .vehicle-badge {
-      position: absolute;
-      top: 9px;
-      left: 9px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+    .media-fallback .fb-name {
+      font-size: clamp(18px, 3vw, 24px);
       font-weight: 800;
-      letter-spacing: -0.01em;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    .badge-disc {
-      background: rgba(20, 83, 56, 0.9);
-      color: #8ce7bc;
-      border: 1px solid rgba(52, 168, 114, 0.45);
-    }
-
-    .badge-free {
-      background: rgba(24, 58, 108, 0.92);
-      color: #a9ceff;
-      border: 1px solid rgba(94, 160, 255, 0.45);
-    }
-
-    .badge-neutral {
-      background: rgba(23, 26, 33, 0.88);
       color: var(--text);
-      border: 1px solid var(--border-strong);
+      letter-spacing: -0.02em;
     }
-
-    .zoom-hint {
+    .media-overlay {
       position: absolute;
-      right: 8px;
-      bottom: 8px;
-      background: rgba(15, 17, 21, 0.72);
-      color: var(--text-sub);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      width: 26px;
-      height: 26px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .slide-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .slide-info { min-width: 0; flex: 1 1 200px; }
+    .slide-brand { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .slide-name { margin: 2px 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .slide-note { font-size: 13px; color: #b9c1d4; }
+    .slide-price { text-align: right; }
+    .price-orig { font-size: 12px; color: var(--dim); text-decoration: line-through; }
+    .price-main { font-size: 18px; font-weight: 800; color: var(--accent); }
+
+    .carousel-nav {
+      position: absolute;
+      top: 28%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 11, 14, 0.68);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 4;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .carousel-nav:hover { background: rgba(10, 11, 14, 0.9); }
+    .carousel-nav.prev { left: 10px; }
+    .carousel-nav.next { right: 10px; }
+    .carousel-footer {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 0 18px 14px;
+      gap: 10px;
     }
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: #353b4d;
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .dot.active { width: 22px; background: var(--accent); }
+    .carousel-counter { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    .vehicle-body {
-      padding: 11px 12px 12px;
+    /* 카드 그리드 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      flex: 1;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-
-    .vehicle-cat {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .card:hover { background: var(--card-hover); border-color: #32384b; }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
-
-    .vehicle-name {
+    .card-title {
       margin: 0;
       font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.015em;
-    }
-
-    .price-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
-      font-variant-numeric: tabular-nums;
-      margin-top: 2px;
-    }
-
-    .price-orig {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-decoration: line-through;
-    }
-
-    .price-arrow {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .price-sale {
-      font-size: 15px;
-      font-weight: 800;
-      color: #8ce7bc;
-    }
-
-    .price-free {
-      font-size: 15px;
-      font-weight: 800;
-      color: #9ec5ff;
-    }
-
-    .price-plain {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .vehicle-note {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .vehicle-link {
-      margin-top: auto;
-      padding-top: 6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--accent);
-      font-size: 12px;
-      text-decoration: none;
-    }
-
-    .vehicle-link:hover {
-      text-decoration: underline;
-    }
-
-    /* 3, 4, 5. 할인 / 무기 밴 리스트 */
-    .item-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    body.is-pc .item-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    body.is-pc .item-grid.gun-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      min-width: 0;
-    }
-
-    .list-item-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .slot-num {
-      flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--text-sub);
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
-      margin-top: 1px;
-    }
-
-    .item-title {
-      font-size: 13px;
-      font-weight: 600;
       word-break: keep-all;
     }
-
-    .item-note {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin-top: 1px;
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      word-break: keep-all;
     }
-
-    .disc-pill {
-      flex-shrink: 0;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--disc-bg);
-      color: #8ce7bc;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .disc-pill.muted {
-      background: var(--surface);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-    }
-
-    /* 6. 주간 도전 */
-    .challenge-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px;
+    .card-meta {
+      margin-top: auto;
+      padding-top: 6px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--dim);
     }
 
-    .challenge-info {
-      flex: 1 1 220px;
-      min-width: 0;
-    }
-
-    .challenge-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 3px;
-    }
-
-    .challenge-desc {
-      margin: 0;
-      font-size: 13px;
-      color: var(--text-sub);
-    }
-
-    .challenge-reward {
-      padding: 7px 12px;
-      border-radius: 10px;
-      background: var(--bonus-bg);
-      border: 1px solid rgba(217, 161, 59, 0.35);
-      color: #f0c975;
-      font-size: 14px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 18px 12px;
-      font-size: 13px;
-      color: var(--text-muted);
-      background: var(--surface-2);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-    }
-
-    .app-footer {
-      padding: 4px 16px 12px;
-      font-size: 11px;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    .app-footer a {
-      color: var(--text-sub);
-    }
-
-    /* 라이트박스 */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(8, 9, 12, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox-panel {
-      width: min(100%, 820px);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
+    /* 차량 리스트 카드 */
+    .v-card {
+      padding: 0;
       overflow: hidden;
     }
-
-    .lightbox-media {
+    .v-thumb {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #0d0f14;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #10131b;
+      overflow: hidden;
     }
-
-    .lightbox-media img {
+    .v-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
     }
-
-    .lightbox-close {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(15, 17, 21, 0.8);
-      color: #fff;
-      font-size: 20px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .v-thumb .media-fallback .fb-name { font-size: 15px; }
+    .v-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
     }
 
-    .lightbox-caption {
-      padding: 13px 16px;
+    /* 배지 */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag.green { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(52, 211, 153, 0.28); }
+    .tag.gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.28); }
+    .tag.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.28); }
+    .tag.rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.28); }
+    .tag.purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.28); }
+    .tag.dark { background: rgba(10, 11, 14, 0.78); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(6px); }
+
+    /* 접이식 카테고리 */
+    details.acc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.acc > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      user-select: none;
+    }
+    details.acc > summary::-webkit-details-marker { display: none; }
+    details.acc > summary:hover { background: var(--card-hover); }
+    .acc-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .acc-chev {
+      width: 18px;
+      height: 18px;
+      color: var(--dim);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    details.acc[open] .acc-chev { transform: rotate(180deg); }
+    .acc-list {
+      border-top: 1px solid var(--border-soft);
+      padding: 4px 16px 10px;
+    }
+    .acc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .acc-row:last-child { border-bottom: 0; }
+    .acc-row-main { min-width: 0; }
+    .acc-row-title { font-size: 14px; font-weight: 600; word-break: keep-all; }
+    .acc-row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
+    .acc-row-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+
+    /* 상태 박스 */
+    .state-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .state-box strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
+    .skeleton {
+      height: 110px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, #141720 25%, #1e2330 50%, #141720 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .footer-note {
+      margin-top: 26px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 12px;
+      color: var(--dim);
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .lightbox-title {
-      font-size: 16px;
-      font-weight: 700;
+    /* 모바일 하단 도크 탭 */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: calc(var(--dock-h) + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(env(safe-area-inset-bottom) + 6px);
+      background: rgba(12, 14, 19, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 10px;
+      color: var(--dim);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-item:hover { text-decoration: none; color: var(--text); }
+    .nav-item svg { width: 19px; height: 19px; }
+    .nav-item.active {
+      color: var(--accent);
+      background: var(--accent-soft);
     }
 
-    .lightbox-sub {
-      font-size: 12px;
-      color: var(--text-sub);
+    /* 태블릿/모바일 조정 */
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { padding: 16px; }
+      .carousel-nav { top: 24%; width: 34px; height: 34px; }
+      .slide-body { padding: 14px; }
+      .slide-price { text-align: left; }
     }
 
-    .hidden {
-      display: none !important;
+    /* PC 사이드바 전환 */
+    @media (min-width: 960px) {
+      .app {
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      }
+      .mobile-topbar, .dock { display: none; }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 20px 14px;
+        background: rgba(12, 14, 19, 0.9);
+        border-right: 1px solid var(--border-soft);
+      }
+      .sidebar .brand {
+        padding: 6px 8px 18px;
+        border-bottom: 1px solid var(--border-soft);
+        margin-bottom: 14px;
+      }
+      .side-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+      .side-nav .nav-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+      .side-foot {
+        border-top: 1px solid var(--border-soft);
+        padding-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .side-updated {
+        font-size: 12px;
+        color: var(--dim);
+        padding: 0 4px;
+      }
+      .main {
+        padding: 26px 32px 48px;
+      }
+      section.block { scroll-margin-top: 24px; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="sticky-chrome" id="stickyChrome">
-      <header class="top-bar">
-        <div class="title-group">
-          <h1 class="app-title" id="weekTitle">GTA 온라인 주간 업데이트</h1>
-          <p class="app-meta" id="weekMeta">데이터 불러오는 중...</p>
+  <!-- 모바일 상단 바 -->
+  <header class="mobile-topbar">
+    <div class="brand">
+      <div class="brand-mark">GTA</div>
+      <div style="min-width:0">
+        <div class="brand-title">GTA 온라인 주간 업데이트</div>
+        <div class="brand-sub" id="mobileUpdated">불러오는 중...</div>
+      </div>
+    </div>
+    <button class="icon-btn round" id="mobileRefreshBtn" type="button" aria-label="새로고침">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </header>
+
+  <div class="app">
+    <!-- PC 사이드바 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">GTA</div>
+        <div style="min-width:0">
+          <div class="brand-title">주간 업데이트</div>
+          <div class="brand-sub">GTA Online Tracker</div>
         </div>
-        <div class="header-controls">
-          <div class="segmented" role="group" aria-label="화면 모드 전환">
-            <button type="button" data-view-mode="auto">자동</button>
-            <button type="button" data-view-mode="pc">PC</button>
-            <button type="button" data-view-mode="mobile">모바일</button>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <a href="#sec-bonuses" class="nav-item active" data-spy="sec-bonuses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+          <span>배수 보상</span>
+        </a>
+        <a href="#sec-vehicles" class="nav-item" data-spy="sec-vehicles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2m10 0v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2"/></svg>
+          <span>차량 · 포디움</span>
+        </a>
+        <a href="#sec-discounts" class="nav-item" data-spy="sec-discounts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>부동산 · 할인</span>
+        </a>
+        <a href="#sec-gunvan" class="nav-item" data-spy="sec-gunvan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          <span>무기 밴</span>
+        </a>
+        <a href="#sec-challenge" class="nav-item" data-spy="sec-challenge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          <span>주간 도전</span>
+        </a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="side-updated" id="sideUpdated">갱신 확인 중...</div>
+        <button class="icon-btn" id="sideRefreshBtn" type="button" style="width:100%">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>최신 데이터 불러오기</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 메인 -->
+    <main class="main">
+      <div class="hero" id="heroCard">
+        <div class="hero-top">
+          <div>
+            <h1 id="heroTitle">GTA 온라인 주간 업데이트</h1>
+            <div class="hero-period" id="heroPeriod">weekly_data.json 데이터를 불러오는 중입니다...</div>
           </div>
-          <button type="button" class="icon-btn" id="refreshBtn" title="새로고침" aria-label="데이터 새로고침">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
-          </button>
+          <span class="pill" id="statusPill">로딩 중</span>
         </div>
-      </header>
+        <p class="hero-summary" id="heroSummary" hidden></p>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-box"><div class="stat-label">배수 보상</div><div class="stat-value" id="statBonuses">-</div></div>
+          <div class="stat-box"><div class="stat-label">차량 항목</div><div class="stat-value" id="statVehicles">-</div></div>
+          <div class="stat-box"><div class="stat-label">할인 항목</div><div class="stat-value" id="statDiscounts">-</div></div>
+          <div class="stat-box"><div class="stat-label">무기 밴</div><div class="stat-value" id="statGunvan">-</div></div>
+        </div>
+      </div>
 
       <div class="toolbar">
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </span>
-          <input id="searchInput" class="search-input" type="search" placeholder="차량, 할인, 무기 밴, 보너스 검색..." autocomplete="off" />
-          <button type="button" id="clearSearchBtn" class="clear-btn" aria-label="검색어 지우기">×</button>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="차량, 활동, 부동산, 무기 검색..." autocomplete="off" />
+          <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기">×</button>
         </div>
-        <span id="searchCount" class="search-count"></span>
+        <button class="icon-btn" id="toggleAllBtn" type="button">할인 모두 펼치기</button>
       </div>
 
-      <nav class="nav-strip" id="navStrip" aria-label="카테고리 이동"></nav>
-    </div>
-
-    <main class="main-content">
-      <div id="noticeBanner" class="notice-banner" role="status">
-        <span id="noticeText"></span>
+      <div id="loadingArea" class="grid">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
       </div>
-      <div id="sectionsContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+      <div id="contentArea" hidden>
+        <!-- 배수 보상 -->
+        <section class="block" id="sec-bonuses">
+          <div class="section-head">
+            <h2 class="section-title">배수 보상 <span class="section-count" id="countBonuses">0</span></h2>
+          </div>
+          <div id="bonusesBox"></div>
+        </section>
+
+        <!-- 차량 -->
+        <section class="block" id="sec-vehicles">
+          <div class="section-head">
+            <h2 class="section-title">차량 · 포디움 · 전시 <span class="section-count" id="countVehicles">0</span></h2>
+          </div>
+          <div id="carouselBox"></div>
+          <div id="vehiclesBox"></div>
+        </section>
+
+        <!-- 할인 -->
+        <section class="block" id="sec-discounts">
+          <div class="section-head">
+            <h2 class="section-title">부동산 · 기타 할인 <span class="section-count" id="countDiscounts">0</span></h2>
+          </div>
+          <div id="discountsBox"></div>
+        </section>
+
+        <!-- 무기 밴 -->
+        <section class="block" id="sec-gunvan">
+          <div class="section-head">
+            <h2 class="section-title">무기 밴 <span class="section-count" id="countGunvan">0</span></h2>
+          </div>
+          <div id="gunvanBox"></div>
+        </section>
+
+        <!-- 주간 도전 -->
+        <section class="block" id="sec-challenge">
+          <div class="section-head">
+            <h2 class="section-title">주간 도전 · 이벤트 <span class="section-count" id="countChallenge">0</span></h2>
+          </div>
+          <div id="challengeBox"></div>
+        </section>
+      </div>
+
+      <div id="errorArea" hidden></div>
+
+      <footer class="footer-note" id="footerNote">
+        <span id="footerSource">데이터 파일: ./weekly_data.json</span>
+        <span id="footerCache">오프라인 캐시 지원</span>
+      </footer>
     </main>
-
-    <footer class="app-footer" id="appFooter"></footer>
   </div>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-    <div class="lightbox-panel" id="lightboxPanel">
-      <div class="lightbox-media" id="lightboxMedia">
-        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="닫기">×</button>
-      </div>
-      <div class="lightbox-caption">
-        <div>
-          <div class="lightbox-title" id="lightboxTitle"></div>
-          <div class="lightbox-sub" id="lightboxSub"></div>
-        </div>
-        <div id="lightboxPrice"></div>
-      </div>
-    </div>
-  </div>
+  <!-- 모바일 하단 도크 -->
+  <nav class="dock" id="dockNav" aria-label="카테고리 이동">
+    <a href="#sec-bonuses" class="nav-item active" data-spy="sec-bonuses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+      <span>보상</span>
+    </a>
+    <a href="#sec-vehicles" class="nav-item" data-spy="sec-vehicles">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2m10 0v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2"/></svg>
+      <span>차량</span>
+    </a>
+    <a href="#sec-discounts" class="nav-item" data-spy="sec-discounts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <span>할인</span>
+    </a>
+    <a href="#sec-gunvan" class="nav-item" data-spy="sec-gunvan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+      <span>무기밴</span>
+    </a>
+    <a href="#sec-challenge" class="nav-item" data-spy="sec-challenge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span>도전</span>
+    </a>
+  </nav>
 
   <script>
-    (function () {
+    (() => {
       "use strict";
 
-      const SECTIONS = [
-        { id: "bonus", label: "배수 보상" },
-        { id: "vehicles", label: "차량" },
-        { id: "properties", label: "부동산 할인" },
-        { id: "others", label: "기타 할인" },
-        { id: "gunvan", label: "무기 밴" },
-        { id: "challenge", label: "주간 도전" }
-      ];
+      const CACHE_KEY = "gta_weekly_data_cache_v2";
+      const DATA_URL = "./weekly_data.json";
+      // 별도 sw.js 파일을 저장소에 올린 경우에만 true로 바꾸세요.
+      const ENABLE_EXTERNAL_SW = false;
 
-      const FALLBACK_DATA = {
-        updatedAt: "",
-        weekTitle: "초기 샘플 데이터 (weekly_data.json 대기 중)",
-        period: "GitHub Actions 실행 후 자동 갱신됩니다",
-        source: "내장 샘플",
-        sourceUrl: "",
-        isSample: true,
-        bonusPayouts: [
-          { title: "예시: 보안 계약", multiplier: "2X", note: "GTA$ 및 RP" },
-          { title: "예시: 대적 모드", multiplier: "3X", note: "GTA$ 및 RP" }
-        ],
-        vehicles: [
-          {
-            name: "예시: Pfister Growler",
-            brand: "Pfister",
-            category: "할인 차량 · 레전더리 모터스포츠",
-            tag: "할인",
-            discountPercent: 30,
-            originalPrice: 1627000,
-            salePrice: 1138900,
-            image: "",
-            fallbacks: [],
-            note: "샘플 미리보기입니다.",
-            link: ""
+      // PWA 아이콘 및 매니페스트 인라인 안정화 (단일 파일 업로드 시 404 방지)
+      const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0a0b0e"/><rect x="34" y="34" width="444" height="444" rx="88" fill="url(#g)"/><text x="256" y="302" text-anchor="middle" font-family="sans-serif" font-size="168" font-weight="900" fill="#071d14">GTA</text></svg>`;
+      const ICON_DATA_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
+
+      function setupPWA() {
+        try {
+          const icon = document.createElement("link");
+          icon.rel = "icon";
+          icon.type = "image/svg+xml";
+          icon.href = ICON_DATA_URI;
+          document.head.appendChild(icon);
+
+          const touch = document.createElement("link");
+          touch.rel = "apple-touch-icon";
+          touch.href = ICON_DATA_URI;
+          document.head.appendChild(touch);
+
+          if (!document.querySelector('link[rel="manifest"]')) {
+            const manifest = {
+              name: "GTA 온라인 주간 업데이트",
+              short_name: "GTA 주간",
+              start_url: location.href.split("#")[0],
+              display: "standalone",
+              background_color: "#0a0b0e",
+              theme_color: "#0a0b0e",
+              icons: [{ src: ICON_DATA_URI, sizes: "512x512", type: "image/svg+xml", purpose: "any" }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+            const link = document.createElement("link");
+            link.rel = "manifest";
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
           }
-        ],
-        propertyDiscounts: [
-          { name: "예시: 사무소 및 리노베이션", discountPercent: 30, note: "부동산 할인 샘플" }
-        ],
-        otherDiscounts: [
-          { name: "예시: HSW 업그레이드", discountPercent: 40, note: "기타 할인 샘플" }
-        ],
-        gunVan: [
-          { name: "예시 슬롯 1 (무기 밴)", discountPercent: 10, note: "최대 6개 표시" },
-          { name: "예시 슬롯 2 (무기 밴)", discountPercent: 15, note: "최대 6개 표시" },
-          { name: "예시 슬롯 3 (무기 밴)", discountPercent: 10, note: "최대 6개 표시" },
-          { name: "예시 슬롯 4 (무기 밴)", discountPercent: 20, note: "최대 6개 표시" },
-          { name: "예시 슬롯 5 (무기 밴)", discountPercent: 10, note: "최대 6개 표시" },
-          { name: "예시 슬롯 6 (무기 밴)", discountPercent: 15, note: "최대 6개 표시" }
-        ],
-        weeklyChallenge: {
-          title: "예시: 주간 도전 목표",
-          description: "Actions에서 Run workflow를 실행하면 최신 주간 도전으로 바뀝니다.",
-          reward: "$100,000"
-        }
-      };
 
-      const STORAGE_VIEW = "gta_weekly_view_mode";
-      const STORAGE_CAR = "gta_weekly_car_layout";
+          if (ENABLE_EXTERNAL_SW && "serviceWorker" in navigator) {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+          }
+        } catch (_) {}
+      }
 
-      const state = {
-        data: FALLBACK_DATA,
-        viewMode: localStorage.getItem(STORAGE_VIEW) || "auto",
-        carLayout: localStorage.getItem(STORAGE_CAR) || "slide",
-        query: "",
-        collapsed: new Set(),
-        activeSection: "bonus",
-        manualScrollUntil: 0,
-        visibleVehicles: [],
-        scrollTicking: false,
-        statusNote: ""
-      };
-
-      const els = {
-        stickyChrome: document.getElementById("stickyChrome"),
-        weekTitle: document.getElementById("weekTitle"),
-        weekMeta: document.getElementById("weekMeta"),
-        navStrip: document.getElementById("navStrip"),
-        noticeBanner: document.getElementById("noticeBanner"),
-        noticeText: document.getElementById("noticeText"),
-        sectionsContainer: document.getElementById("sectionsContainer"),
-        searchInput: document.getElementById("searchInput"),
-        clearSearchBtn: document.getElementById("clearSearchBtn"),
-        searchCount: document.getElementById("searchCount"),
-        refreshBtn: document.getElementById("refreshBtn"),
-        appFooter: document.getElementById("appFooter"),
-        lightbox: document.getElementById("lightbox"),
-        lightboxMedia: document.getElementById("lightboxMedia"),
-        lightboxClose: document.getElementById("lightboxClose"),
-        lightboxTitle: document.getElementById("lightboxTitle"),
-        lightboxSub: document.getElementById("lightboxSub"),
-        lightboxPrice: document.getElementById("lightboxPrice")
-      };
-
-      function escapeHtml(value) {
-        return String(value ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
+      // 유틸리티
+      function escapeHtml(val) {
+        return String(val ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
       }
 
       function safeUrl(url) {
-        const s = String(url ?? "").trim();
-        if (/^https?:\/\//i.test(s) || /^\.\/|^\/[^/]/.test(s)) return s;
+        if (!url || typeof url !== "string") return "";
+        const s = url.trim();
+        if (/^(https?:|data:image\/|\.\/|\/)/i.test(s)) return s;
         return "";
       }
 
-      function formatDollar(num) {
-        const n = Number(num);
-        if (!Number.isFinite(n) || n < 0) return "";
-        return "$" + Math.round(n).toLocaleString("en-US");
+      function pick(obj, keys, fallback = undefined) {
+        if (!obj || typeof obj !== "object") return fallback;
+        for (const k of keys) {
+          if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+        }
+        return fallback;
       }
 
-      function formatTimestamp(iso) {
-        if (!iso) return "";
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return "";
+      function asArray(val) {
+        if (val === undefined || val === null || val === "") return [];
+        return Array.isArray(val) ? val : [val];
+      }
+
+      function formatPrice(val) {
+        if (val === undefined || val === null || val === "") return "";
+        if (typeof val === "number") return "$" + val.toLocaleString("en-US");
+        const s = String(val).trim();
+        if (/^\d[\d,]*$/.test(s)) return "$" + Number(s.replace(/,/g, "")).toLocaleString("en-US");
+        return s;
+      }
+
+      function formatDiscount(val) {
+        if (val === undefined || val === null || val === "") return "";
+        if (typeof val === "number") {
+          const pct = val > 0 && val < 1 ? Math.round(val * 100) : Math.round(val);
+          return pct > 0 ? `${pct}% 할인` : `${Math.abs(pct)}% 할인`;
+        }
+        const s = String(val).trim();
+        if (/^\d+$/.test(s)) return `${s}% 할인`;
+        if (s.includes("%") && !s.includes("할인")) return `${s.replace(/^-/, "")} 할인`;
+        return s;
+      }
+
+      function formatMultiplier(val) {
+        if (val === undefined || val === null || val === "") return "";
+        if (typeof val === "number") return `${val}X`;
+        return String(val).trim();
+      }
+
+      function formatDateLabel(raw) {
+        if (!raw) return "";
+        const d = new Date(raw);
+        if (Number.isNaN(d.getTime())) return String(raw);
         return d.toLocaleString("ko-KR", {
-          month: "numeric",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit"
         });
       }
 
-      function carSvgMarkup(label) {
-        return (
-          '<div class="car-placeholder">' +
-            '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<path d="M5 17H3v-5l2.2-5.2A2 2 0 0 1 7.05 5.5h9.9a2 2 0 0 1 1.85 1.3L21 12v5h-2" />' +
-              '<circle cx="7.5" cy="17" r="2.2" />' +
-              '<circle cx="16.5" cy="17" r="2.2" />' +
-              '<path d="M9.7 17h4.6" />' +
-              '<path d="M4.5 11.5h15" />' +
-            '</svg>' +
-            '<span>' + escapeHtml(label || "이미지 준비 중") + '</span>' +
-          '</div>'
-        );
-      }
+      // snake_case / camelCase 호환 데이터 어댑터
+      function normalizeData(raw) {
+        const root = pick(raw, ["data", "gta_online", "gtaOnline", "weekly"], raw) || {};
 
-      function chevronSvg() {
-        return (
-          '<span class="chevron" aria-hidden="true">' +
-            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-              '<polyline points="6 9 12 15 18 9" />' +
-            '</svg>' +
-          '</span>'
-        );
-      }
-
-      function applyViewMode() {
-        const isMobileWidth = window.innerWidth < 860;
-        const resolved = state.viewMode === "auto" ? (isMobileWidth ? "mobile" : "pc") : state.viewMode;
-        document.body.classList.toggle("is-pc", resolved === "pc");
-        document.body.classList.toggle("is-mobile", resolved === "mobile");
-        document.body.classList.toggle("is-mobile-forced", state.viewMode === "mobile" && !isMobileWidth);
-
-        document.querySelectorAll("[data-view-mode]").forEach((btn) => {
-          btn.classList.toggle("active", btn.getAttribute("data-view-mode") === state.viewMode);
-        });
-
-        updateStickyOffset();
-      }
-
-      function updateStickyOffset() {
-        const h = els.stickyChrome.getBoundingClientRect().height || 130;
-        document.documentElement.style.setProperty("--sticky-offset", Math.ceil(h + 12) + "px");
-      }
-
-      function matchesQuery(obj) {
-        const q = state.query.trim().toLowerCase();
-        if (!q) return true;
-        return JSON.stringify(obj).toLowerCase().includes(q);
-      }
-
-      function buildPriceHtml(v) {
-        const orig = Number(v.originalPrice || 0);
-        const sale = Number(v.salePrice || 0);
-        const disc = Number(v.discountPercent || 0);
-
-        if (orig > 0 && (disc >= 100 || sale === 0 && (v.tag === "무료" || v.tag === "포디움"))) {
-          return (
-            '<span class="price-orig">' + escapeHtml(formatDollar(orig)) + '</span>' +
-            '<span class="price-arrow">→</span>' +
-            '<span class="price-free">무료</span>'
-          );
-        }
-        if (orig > 0 && sale > 0 && sale < orig) {
-          return (
-            '<span class="price-orig">' + escapeHtml(formatDollar(orig)) + '</span>' +
-            '<span class="price-arrow">→</span>' +
-            '<span class="price-sale">' + escapeHtml(formatDollar(sale)) + '</span>'
-          );
-        }
-        if (sale > 0) {
-          return '<span class="price-plain">' + escapeHtml(formatDollar(sale)) + '</span>';
-        }
-        if (orig > 0) {
-          return '<span class="price-plain">' + escapeHtml(formatDollar(orig)) + '</span>';
-        }
-        return '<span class="price-plain" style="color:var(--text-sub);font-weight:500;">가격 정보 확인</span>';
-      }
-
-      function getVehicleSources(v) {
-        const list = [];
-        if (safeUrl(v.image)) list.push(safeUrl(v.image));
-        if (Array.isArray(v.fallbacks)) {
-          v.fallbacks.forEach((u) => {
-            const cleaned = safeUrl(u);
-            if (cleaned && !list.includes(cleaned)) list.push(cleaned);
-          });
-        }
-        return list;
-      }
-
-      function buildSectionHeader(id, label, countText, extraHtml) {
-        const collapsed = state.collapsed.has(id) && !state.query.trim();
-        return (
-          '<div class="section-header">' +
-            '<button type="button" class="section-toggle" data-toggle-section="' + id + '" aria-expanded="' + (!collapsed) + '">' +
-              '<h2 class="section-title">' + escapeHtml(label) + '</h2>' +
-              '<span class="section-count">' + escapeHtml(countText) + '</span>' +
-              chevronSvg() +
-            '</button>' +
-            (extraHtml ? '<div class="section-extra">' + extraHtml + '</div>' : '') +
-          '</div>'
-        );
-      }
-
-      function renderNav(counts) {
-        els.navStrip.innerHTML = SECTIONS.map((s) => {
-          const active = state.activeSection === s.id ? " active" : "";
-          return (
-            '<button type="button" class="nav-pill' + active + '" data-nav-id="' + s.id + '">' +
-              '<span>' + escapeHtml(s.label) + '</span>' +
-              '<span class="pill-num">' + escapeHtml(counts[s.id]) + '</span>' +
-            '</button>'
-          );
-        }).join("");
-      }
-
-      function renderAll() {
-        const d = state.data || FALLBACK_DATA;
-        const q = state.query.trim();
-
-        els.weekTitle.textContent = d.weekTitle || "GTA 온라인 주간 업데이트";
-        const metaParts = [];
-        if (d.period) metaParts.push(d.period);
-        const upd = formatTimestamp(d.updatedAt);
-        if (upd) metaParts.push("갱신 " + upd);
-        if (d.source) metaParts.push(d.source);
-        els.weekMeta.textContent = metaParts.join(" · ") || "업데이트 정보";
-
-        if (state.statusNote || d.isSample) {
-          els.noticeBanner.classList.add("visible");
-          els.noticeText.textContent =
-            state.statusNote ||
-            "현재 초기 샘플 데이터가 표시 중입니다. GitHub Actions에서 Run workflow를 한 번 실행하면 실제 주간 업데이트로 자동 교체됩니다.";
-        } else {
-          els.noticeBanner.classList.remove("visible");
-        }
-
-        const bonuses = (Array.isArray(d.bonusPayouts) ? d.bonusPayouts : []).filter(matchesQuery);
-        const vehicles = (Array.isArray(d.vehicles) ? d.vehicles : []).filter(matchesQuery);
-        const properties = (Array.isArray(d.propertyDiscounts) ? d.propertyDiscounts : []).filter(matchesQuery);
-        const others = (Array.isArray(d.otherDiscounts) ? d.otherDiscounts : []).filter(matchesQuery);
-        const gunVanAll = (Array.isArray(d.gunVan) ? d.gunVan : []).slice(0, 6);
-        const gunVan = gunVanAll.filter(matchesQuery);
-        const wcRaw = d.weeklyChallenge && typeof d.weeklyChallenge === "object" ? d.weeklyChallenge : {};
-        const hasChallenge = Boolean(wcRaw.title || wcRaw.description || wcRaw.reward);
-        const showChallenge = hasChallenge && matchesQuery(wcRaw);
-
-        state.visibleVehicles = vehicles;
-
-        const counts = {
-          bonus: bonuses.length,
-          vehicles: vehicles.length,
-          properties: properties.length,
-          others: others.length,
-          gunvan: gunVan.length + "/6",
-          challenge: showChallenge ? 1 : 0
+        const meta = {
+          title: pick(root, ["title", "week_title", "weekTitle", "event_name", "eventName"], "GTA 온라인 주간 업데이트"),
+          period: pick(root, ["period", "date_range", "dateRange", "dates", "week_range", "weekRange", "valid_until", "validUntil"], ""),
+          updatedAt: pick(root, ["updated_at", "updatedAt", "last_updated", "lastUpdated", "generated_at", "generatedAt", "timestamp"], ""),
+          summary: pick(root, ["summary", "overview", "highlights", "note"], ""),
+          source: pick(root, ["source", "source_name", "sourceName"], ""),
+          sourceUrl: pick(root, ["source_url", "sourceUrl", "url"], ""),
+          sources: asArray(pick(root, ["sources"], []))
         };
-        const totalHits = bonuses.length + vehicles.length + properties.length + others.length + gunVan.length + (showChallenge ? 1 : 0);
 
-        els.clearSearchBtn.classList.toggle("visible", q.length > 0);
-        els.searchCount.classList.toggle("visible", q.length > 0);
-        els.searchCount.textContent = q.length > 0 ? "검색 " + totalHits + "건" : "";
+        // 1) 배수 보상
+        const rawBonuses = [
+          ...asArray(pick(root, ["bonuses", "multipliers", "bonus_events", "bonusEvents", "double_bonuses", "doubleBonuses", "rewards"], []))
+        ];
+        const bonuses = rawBonuses.map((item) => {
+          if (typeof item === "string") {
+            return { title: item, multiplier: "", description: "", category: "", gtaPlus: false };
+          }
+          return {
+            title: pick(item, ["title", "name", "activity", "mode", "event", "item"], "보상 이벤트"),
+            multiplier: formatMultiplier(pick(item, ["multiplier", "rate", "bonus", "reward", "value"], "")),
+            description: pick(item, ["description", "detail", "desc", "note", "notes"], ""),
+            category: pick(item, ["category", "type", "group"], ""),
+            gtaPlus: Boolean(pick(item, ["gta_plus", "gtaPlus"], false))
+          };
+        }).filter((b) => b.title);
 
-        renderNav(counts);
+        // 2) 차량 (포디움 / 경품 / 전시 / 테스트 트랙 / 일반 할인)
+        const vehicles = [];
+        const pushVehicle = (item, defaultSource, defaultBadge) => {
+          if (!item) return;
+          if (typeof item === "string") {
+            vehicles.push({
+              name: item, brand: "", source: defaultSource, badge: defaultBadge,
+              discount: "", price: "", salePrice: "", image: "", note: ""
+            });
+            return;
+          }
+          const name = pick(item, ["name", "model", "title", "car_name", "carName", "vehicle", "item"], "");
+          if (!name) return;
+          vehicles.push({
+            name,
+            brand: pick(item, ["brand", "manufacturer", "make"], ""),
+            source: pick(item, ["source", "location", "dealership", "where", "store", "shop", "category", "type"], defaultSource),
+            badge: pick(item, ["badge", "label", "tag", "status"], defaultBadge),
+            discount: formatDiscount(pick(item, ["discount", "discount_rate", "discountRate", "percent", "sale"], "")),
+            price: formatPrice(pick(item, ["price", "original_price", "originalPrice", "regular_price", "regularPrice"], "")),
+            salePrice: formatPrice(pick(item, ["sale_price", "salePrice", "discounted_price", "discountedPrice", "final_price", "finalPrice"], "")),
+            image: safeUrl(pick(item, ["image", "image_url", "imageUrl", "img", "photo", "thumbnail", "thumbnail_url", "thumbnailUrl"], "")),
+            note: pick(item, ["note", "description", "detail", "desc", "condition", "challenge", "livery"], "")
+          });
+        };
 
-        const isCollapsed = (id) => state.collapsed.has(id) && !q;
+        asArray(pick(root, ["podium_vehicle", "podiumVehicle", "podium", "lucky_wheel", "luckyWheel", "casino_podium", "casinoPodium"])).forEach((v) => pushVehicle(v, "다이아몬드 카지노 포디움", "포디움"));
+        asArray(pick(root, ["prize_ride", "prizeRide", "ls_car_meet_prize", "lsCarMeetPrize", "car_meet_prize", "carMeetPrize"])).forEach((v) => pushVehicle(v, "LS 자동차 모임 경품", "경품"));
+        asArray(pick(root, ["hsw_test_ride", "hswTestRide"])).forEach((v) => pushVehicle(v, "HSW 프리미엄 시승", "HSW"));
+        asArray(pick(root, ["luxury_autos", "luxuryAutos"])).forEach((v) => pushVehicle(v, "럭셔리 오토", "전시"));
+        asArray(pick(root, ["simeon", "simeons", "pdm", "premium_motorsport", "premiumMotorsport"])).forEach((v) => pushVehicle(v, "시몬 PDM", "전시"));
+        asArray(pick(root, ["salvage_yard", "salvageYard", "robbery_vehicles", "robberyVehicles"])).forEach((v) => pushVehicle(v, "폐차장 강도", "폐차장"));
+        asArray(pick(root, ["test_rides", "testRides", "test_track", "testTrack", "ls_car_meet_test", "lsCarMeetTest"])).forEach((v) => pushVehicle(v, "LS 자동차 모임 테스트", "시승"));
+        asArray(pick(root, ["vehicles", "vehicle_discounts", "vehicleDiscounts", "featured_vehicles", "featuredVehicles", "cars"])).forEach((v) => pushVehicle(v, "할인 차량", ""));
 
-        // 1. 배수 보상
-        const bonusBody = bonuses.length
-          ? '<div class="bonus-grid">' + bonuses.map((b) =>
-              '<div class="bonus-row">' +
-                '<span class="bonus-mult">' + escapeHtml(b.multiplier || "BONUS") + '</span>' +
-                '<div class="bonus-info">' +
-                  '<div class="bonus-name">' + escapeHtml(b.title) + '</div>' +
-                  (b.note ? '<div class="bonus-note">' + escapeHtml(b.note) + '</div>' : '') +
-                '</div>' +
-              '</div>'
-            ).join("") + '</div>'
-          : '<div class="empty-state">표시할 배수 보상이 없습니다.</div>';
+        // 3) 부동산 · 기타 할인 (배열/객체 맵 모두 지원)
+        const discountGroups = {};
+        const addDiscount = (groupName, item) => {
+          const g = String(groupName || "기타 할인").trim();
+          if (!discountGroups[g]) discountGroups[g] = [];
+          if (typeof item === "string") {
+            discountGroups[g].push({ title: item, discount: "", price: "", salePrice: "", description: "" });
+            return;
+          }
+          if (!item || typeof item !== "object") return;
+          const title = pick(item, ["title", "name", "item", "property", "label"], "");
+          if (!title) return;
+          discountGroups[g].push({
+            title,
+            discount: formatDiscount(pick(item, ["discount", "discount_rate", "discountRate", "percent", "sale"], "")),
+            price: formatPrice(pick(item, ["price", "original_price", "originalPrice"], "")),
+            salePrice: formatPrice(pick(item, ["sale_price", "salePrice", "discounted_price", "discountedPrice"], "")),
+            description: pick(item, ["description", "detail", "desc", "note", "notes"], "")
+          });
+        };
 
-        // 2. 차량
-        const carSwitchHtml =
-          '<div class="segmented" role="group" aria-label="차량 보기 방식">' +
-            '<button type="button" data-car-layout="slide"' + (state.carLayout === "slide" ? ' class="active"' : '') + '>슬라이드</button>' +
-            '<button type="button" data-car-layout="vertical"' + (state.carLayout === "vertical" ? ' class="active"' : '') + '>세로</button>' +
-          '</div>';
+        const rawProps = pick(root, ["property_discounts", "propertyDiscounts", "properties"]);
+        asArray(rawProps).forEach((it) => addDiscount(pick(it, ["category", "type", "group"], "부동산"), it));
 
-        const carouselControlsHtml = vehicles.length > 1
-          ? '<div class="carousel-nav' + (state.carLayout === "slide" ? ' visible' : '') + '">' +
-              '<span class="carousel-counter" id="carouselCounter">1 / ' + vehicles.length + '</span>' +
-              '<div class="carousel-arrows">' +
-                '<button type="button" class="icon-btn" data-carousel-move="-1" aria-label="이전 차량">‹</button>' +
-                '<button type="button" class="icon-btn" data-carousel-move="1" aria-label="다음 차량">›</button>' +
-              '</div>' +
-            '</div>'
-          : '';
-
-        const vehicleBody = vehicles.length
-          ? carouselControlsHtml +
-            '<div class="vehicles-wrap' + (state.carLayout === "slide" ? ' is-slide' : '') + '" id="vehicleTrack">' +
-            vehicles.map((v, idx) => {
-              const disc = Number(v.discountPercent || 0);
-              const badgeClass =
-                disc >= 100 || v.tag === "무료" || v.tag === "포디움"
-                  ? "badge-free"
-                  : disc > 0
-                    ? "badge-disc"
-                    : "badge-neutral";
-              const badgeText =
-                disc >= 100
-                  ? (v.tag && v.tag !== "할인" ? v.tag + " · 무료" : "무료")
-                  : disc > 0
-                    ? "-" + disc + "%"
-                    : (v.tag || "차량");
-              const sources = getVehicleSources(v);
-              const mediaInner = sources.length
-                ? '<img src="' + escapeHtml(sources[0]) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" data-vidx="' + idx + '" />' +
-                  '<div class="hidden" data-placeholder-idx="' + idx + '" style="width:100%;height:100%;">' + carSvgMarkup(v.name) + '</div>'
-                : carSvgMarkup(v.name);
-              const linkUrl = safeUrl(v.link);
-
-              return (
-                '<article class="vehicle-card">' +
-                  '<button type="button" class="vehicle-media" data-lightbox-idx="' + idx + '" aria-label="' + escapeHtml(v.name) + ' 사진 확대">' +
-                    mediaInner +
-                    '<span class="vehicle-badge ' + badgeClass + '">' + escapeHtml(badgeText) + '</span>' +
-                    '<span class="zoom-hint" aria-hidden="true">' +
-                      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
-                        '<circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16" y2="16" />' +
-                        '<line x1="11" y1="8" x2="11" y2="14" /><line x1="8" y1="11" x2="14" y2="11" />' +
-                      '</svg>' +
-                    '</span>' +
-                  '</button>' +
-                  '<div class="vehicle-body">' +
-                    (v.category ? '<div class="vehicle-cat">' + escapeHtml(v.category) + '</div>' : '') +
-                    '<h3 class="vehicle-name">' + escapeHtml(v.name) + '</h3>' +
-                    '<div class="price-row">' + buildPriceHtml(v) + '</div>' +
-                    (v.note ? '<p class="vehicle-note">' + escapeHtml(v.note) + '</p>' : '') +
-                    (linkUrl ? '<a class="vehicle-link" href="' + escapeHtml(linkUrl) + '" target="_blank" rel="noopener noreferrer">상세 정보 보기 ↗</a>' : '') +
-                  '</div>' +
-                '</article>'
-              );
-            }).join("") +
-            '</div>'
-          : '<div class="empty-state">표시할 차량 항목이 없습니다.</div>';
-
-        // 3. 부동산 할인 & 4. 기타 할인
-        function renderDiscountList(items, emptyMsg) {
-          if (!items.length) return '<div class="empty-state">' + escapeHtml(emptyMsg) + '</div>';
-          return (
-            '<div class="item-grid">' + items.map((item) => {
-              const disc = Number(item.discountPercent || 0);
-              return (
-                '<div class="list-item">' +
-                  '<div class="list-item-left">' +
-                    '<div style="min-width:0;">' +
-                      '<div class="item-title">' + escapeHtml(item.name) + '</div>' +
-                      (item.note ? '<div class="item-note">' + escapeHtml(item.note) + '</div>' : '') +
-                    '</div>' +
-                  '</div>' +
-                  (disc > 0 ? '<span class="disc-pill">-' + disc + '%</span>' : '<span class="disc-pill muted">할인</span>') +
-                '</div>'
-              );
-            }).join("") + '</div>'
-          );
+        const rawDiscounts = pick(root, ["discounts", "other_discounts", "otherDiscounts", "sales"]);
+        if (Array.isArray(rawDiscounts)) {
+          rawDiscounts.forEach((it) => addDiscount(pick(it, ["category", "type", "group"], "기타 할인"), it));
+        } else if (rawDiscounts && typeof rawDiscounts === "object") {
+          const labelMap = {
+            properties: "부동산", property: "부동산",
+            vehicles: "이동수단 할인", cars: "이동수단 할인",
+            upgrades: "업그레이드", mods: "업그레이드",
+            weapons: "무기", clothing: "의상 · 액세서리",
+            other: "기타 할인", others: "기타 할인", misc: "기타 할인"
+          };
+          for (const [k, v] of Object.entries(rawDiscounts)) {
+            const label = labelMap[k.toLowerCase()] || k;
+            asArray(v).forEach((it) => addDiscount(label, it));
+          }
         }
 
-        // 5. 무기 밴 (최대 6개)
-        const gunVanBody = gunVan.length
-          ? '<div class="item-grid gun-grid">' + gunVan.map((item, idx) => {
-              const disc = Number(item.discountPercent || 0);
-              return (
-                '<div class="list-item">' +
-                  '<div class="list-item-left">' +
-                    '<span class="slot-num">' + String(idx + 1).padStart(2, "0") + '</span>' +
-                    '<div style="min-width:0;">' +
-                      '<div class="item-title">' + escapeHtml(item.name) + '</div>' +
-                      (item.note ? '<div class="item-note">' + escapeHtml(item.note) + '</div>' : '') +
-                    '</div>' +
-                  '</div>' +
-                  (disc > 0 ? '<span class="disc-pill">-' + disc + '%</span>' : '<span class="disc-pill muted">입고</span>') +
-                '</div>'
-              );
-            }).join("") + '</div>'
-          : '<div class="empty-state">표시할 무기 밴 품목이 없습니다.</div>';
+        const totalDiscounts = Object.values(discountGroups).reduce((sum, arr) => sum + arr.length, 0);
 
-        // 6. 주간 도전
-        const challengeBody = showChallenge
-          ? '<div class="challenge-box">' +
-              '<div class="challenge-info">' +
-                '<div class="challenge-title">' + escapeHtml(wcRaw.title || "금주 주간 도전") + '</div>' +
-                (wcRaw.description ? '<p class="challenge-desc">' + escapeHtml(wcRaw.description) + '</p>' : '') +
-              '</div>' +
-              (wcRaw.reward ? '<span class="challenge-reward">' + escapeHtml(wcRaw.reward) + '</span>' : '') +
-            '</div>'
-          : '<div class="empty-state">표시할 주간 도전이 없습니다.</div>';
+        // 4) 무기 밴
+        const rawGV = pick(root, ["gun_van", "gunVan", "gunvan"]);
+        const gunVan = { location: "", note: "", items: [] };
+        if (Array.isArray(rawGV)) {
+          gunVan.items = rawGV.map(normGunVanItem).filter(Boolean);
+        } else if (rawGV && typeof rawGV === "object") {
+          gunVan.location = pick(rawGV, ["location", "area", "hint", "spawn"], "");
+          gunVan.note = pick(rawGV, ["note", "description", "detail"], "");
+          const lists = [
+            ["무기", pick(rawGV, ["weapons", "items", "inventory", "list"], [])],
+            ["투척무기", pick(rawGV, ["throwables"], [])],
+            ["방탄복", pick(rawGV, ["armor", "armors"], [])]
+          ];
+          lists.forEach(([cat, arr]) => {
+            asArray(arr).forEach((it) => {
+              const parsed = normGunVanItem(it, cat);
+              if (parsed) gunVan.items.push(parsed);
+            });
+          });
+          if (gunVan.items.length === 0) {
+            const maybeName = pick(rawGV, ["name", "title", "item"]);
+            if (maybeName) gunVan.items.push(normGunVanItem(rawGV, "무기"));
+          }
+        } else if (typeof rawGV === "string") {
+          gunVan.note = rawGV;
+        }
 
-        els.sectionsContainer.innerHTML = [
-          '<section class="section-card' + (isCollapsed("bonus") ? " is-collapsed" : "") + '" id="sec-bonus" data-section="bonus">' +
-            buildSectionHeader("bonus", "배수 보상", bonuses.length) +
-            '<div class="section-body">' + bonusBody + '</div>' +
-          '</section>',
+        function normGunVanItem(it, defaultCat = "무기") {
+          if (typeof it === "string") {
+            return { title: it, category: defaultCat, discount: "", price: "", gtaPlusDiscount: "" };
+          }
+          if (!it || typeof it !== "object") return null;
+          const title = pick(it, ["name", "title", "weapon", "item"], "");
+          if (!title) return null;
+          return {
+            title,
+            category: pick(it, ["category", "type", "group"], defaultCat),
+            discount: formatDiscount(pick(it, ["discount", "discount_rate", "discountRate", "percent"], "")),
+            price: formatPrice(pick(it, ["price", "sale_price", "salePrice", "cost"], "")),
+            gtaPlusDiscount: formatDiscount(pick(it, ["gta_plus_discount", "gtaPlusDiscount", "gta_plus", "gtaPlus"], ""))
+          };
+        }
 
-          '<section class="section-card' + (isCollapsed("vehicles") ? " is-collapsed" : "") + '" id="sec-vehicles" data-section="vehicles">' +
-            buildSectionHeader("vehicles", "차량", vehicles.length, carSwitchHtml) +
-            '<div class="section-body">' + vehicleBody + '</div>' +
-          '</section>',
+        // 5) 주간 도전 & 타임 트라이얼 & 기타
+        const challenges = [];
+        const rawChal = pick(root, ["weekly_challenge", "weeklyChallenge", "challenge", "challenges"]);
+        asArray(rawChal).forEach((it) => {
+          if (typeof it === "string") {
+            challenges.push({ kind: "주간 도전", title: it, reward: "", description: "" });
+          } else if (it && typeof it === "object") {
+            challenges.push({
+              kind: pick(it, ["kind", "type", "category"], "주간 도전"),
+              title: pick(it, ["title", "name", "objective", "task", "goal", "description"], "주간 도전"),
+              reward: formatPrice(pick(it, ["reward", "payout", "prize", "bonus"], "")),
+              description: pick(it, ["detail", "desc", "note"], "")
+            });
+          }
+        });
 
-          '<section class="section-card' + (isCollapsed("properties") ? " is-collapsed" : "") + '" id="sec-properties" data-section="properties">' +
-            buildSectionHeader("properties", "부동산 할인", properties.length) +
-            '<div class="section-body">' + renderDiscountList(properties, "표시할 부동산 할인이 없습니다.") + '</div>' +
-          '</section>',
-
-          '<section class="section-card' + (isCollapsed("others") ? " is-collapsed" : "") + '" id="sec-others" data-section="others">' +
-            buildSectionHeader("others", "기타 할인", others.length) +
-            '<div class="section-body">' + renderDiscountList(others, "표시할 기타 할인이 없습니다.") + '</div>' +
-          '</section>',
-
-          '<section class="section-card' + (isCollapsed("gunvan") ? " is-collapsed" : "") + '" id="sec-gunvan" data-section="gunvan">' +
-            buildSectionHeader("gunvan", "무기 밴", gunVan.length + "/6") +
-            '<div class="section-body">' + gunVanBody + '</div>' +
-          '</section>',
-
-          '<section class="section-card' + (isCollapsed("challenge") ? " is-collapsed" : "") + '" id="sec-challenge" data-section="challenge">' +
-            buildSectionHeader("challenge", "주간 도전", showChallenge ? 1 : 0) +
-            '<div class="section-body">' + challengeBody + '</div>' +
-          '</section>'
-        ].join("");
-
-        const srcUrl = safeUrl(d.sourceUrl);
-        els.appFooter.innerHTML = srcUrl
-          ? '데이터 출처: <a href="' + escapeHtml(srcUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(d.source || "원문 보기") + '</a>'
-          : '비공식 GTA 온라인 주간 업데이트 뷰어 · 단일 파일 웹앱';
-
-        bindVehicleImageFallbacks();
-        bindCarouselCounter();
-        updateStickyOffset();
-        updateScrollSpy();
-      }
-
-      function bindVehicleImageFallbacks() {
-        document.querySelectorAll("img[data-vidx]").forEach((img) => {
-          img.addEventListener("error", function () {
-            const idx = Number(img.getAttribute("data-vidx"));
-            const v = state.visibleVehicles[idx];
-            if (!v) return;
-            const sources = getVehicleSources(v);
-            const nextTry = Number(img.getAttribute("data-try") || "0") + 1;
-            if (nextTry < sources.length) {
-              img.setAttribute("data-try", String(nextTry));
-              img.src = sources[nextTry];
-            } else {
-              img.classList.add("hidden");
-              const ph = document.querySelector('[data-placeholder-idx="' + idx + '"]');
-              if (ph) ph.classList.remove("hidden");
+        const trials = pick(root, ["time_trials", "timeTrials", "trials"]);
+        if (Array.isArray(trials)) {
+          trials.forEach((it) => {
+            if (typeof it === "string") {
+              challenges.push({ kind: "타임 트라이얼", title: it, reward: "", description: "" });
+            } else if (it && typeof it === "object") {
+              challenges.push({
+                kind: pick(it, ["type", "kind", "category"], "타임 트라이얼"),
+                title: pick(it, ["name", "title", "location", "track"], "타임 트라이얼"),
+                reward: formatPrice(pick(it, ["reward", "payout"], "")),
+                description: pick(it, ["description", "detail", "note"], "")
+              });
             }
           });
-        });
-      }
+        } else if (trials && typeof trials === "object") {
+          for (const [k, v] of Object.entries(trials)) {
+            if (v) challenges.push({ kind: k, title: typeof v === "string" ? v : pick(v, ["name", "title", "location"], JSON.stringify(v)), reward: "", description: "" });
+          }
+        }
 
-      function bindCarouselCounter() {
-        const track = document.getElementById("vehicleTrack");
-        const counter = document.getElementById("carouselCounter");
-        if (!track || !counter || !state.visibleVehicles.length) return;
-        const update = () => {
-          const cards = track.querySelectorAll(".vehicle-card");
-          if (!cards.length) return;
-          const step = cards[0].getBoundingClientRect().width + 11;
-          const active = Math.min(cards.length, Math.max(1, Math.round(track.scrollLeft / Math.max(1, step)) + 1));
-          counter.textContent = active + " / " + cards.length;
-        };
-        track.addEventListener("scroll", update, { passive: true });
-      }
-
-      function openLightbox(idx) {
-        const v = state.visibleVehicles[idx];
-        if (!v) return;
-        const sources = getVehicleSources(v);
-        const existingImg = document.querySelector('img[data-vidx="' + idx + '"]:not(.hidden)');
-        const chosen = existingImg ? existingImg.currentSrc || existingImg.src : (sources[0] || "");
-
-        const oldContent = els.lightboxMedia.querySelector(".lb-content");
-        if (oldContent) oldContent.remove();
-
-        if (chosen) {
-          const wrap = document.createElement("img");
-          wrap.className = "lb-content";
-          wrap.src = chosen;
-          wrap.alt = v.name || "차량 사진";
-          wrap.addEventListener("error", () => {
-            const ph = document.createElement("div");
-            ph.className = "lb-content";
-            ph.style.width = "100%";
-            ph.style.height = "100%";
-            ph.innerHTML = carSvgMarkup(v.name);
-            wrap.replaceWith(ph);
+        const priority = pick(root, ["priority_file", "priorityFile", "fib_file", "fibFile"]);
+        if (priority) {
+          challenges.push({
+            kind: "우선 목표 파일",
+            title: typeof priority === "string" ? priority : pick(priority, ["title", "name", "mission"], "우선 목표 파일"),
+            reward: typeof priority === "object" ? formatPrice(pick(priority, ["reward", "payout"], "")) : "",
+            description: typeof priority === "object" ? pick(priority, ["description", "detail", "note"], "") : ""
           });
-          els.lightboxMedia.insertBefore(wrap, els.lightboxClose);
+        }
+
+        return { meta, bonuses, vehicles, discountGroups, totalDiscounts, gunVan, challenges };
+      }
+
+      // 상태
+      let currentModel = null;
+      let slideIndex = 0;
+      let slideCount = 0;
+      let allDiscountsOpen = false;
+      let searchTerm = "";
+
+      const $ = (id) => document.getElementById(id);
+
+      function matchesQuery(fields) {
+        if (!searchTerm) return true;
+        return fields.filter(Boolean).join(" ").toLowerCase().includes(searchTerm);
+      }
+
+      function renderMedia(image, tagText, titleText, cls = "slide-media") {
+        const fb = `
+          <div class="media-fallback">
+            <span class="fb-tag">${escapeHtml(tagText || "GTA ONLINE")}</span>
+            <span class="fb-name">${escapeHtml(titleText)}</span>
+          </div>`;
+        if (!image) return `<div class="${cls}">${fb}</div>`;
+        return `
+          <div class="${cls}">
+            <img src="${escapeHtml(image)}" alt="${escapeHtml(titleText)}" loading="lazy" referrerpolicy="no-referrer"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="media-fallback" style="display:none">
+              <span class="fb-tag">${escapeHtml(tagText || "GTA ONLINE")}</span>
+              <span class="fb-name">${escapeHtml(titleText)}</span>
+            </div>
+          </div>`;
+      }
+
+      function renderAll(model, status) {
+        currentModel = model;
+        $("loadingArea").hidden = true;
+        $("errorArea").hidden = true;
+        $("contentArea").hidden = false;
+
+        // 헤더 / 상태
+        $("heroTitle").textContent = model.meta.title || "GTA 온라인 주간 업데이트";
+        const updatedLabel = formatDateLabel(model.meta.updatedAt);
+        $("heroPeriod").textContent = model.meta.period
+          ? `${model.meta.period}${updatedLabel ? " · 갱신: " + updatedLabel : ""}`
+          : (updatedLabel ? `갱신: ${updatedLabel}` : "최신 주간 업데이트");
+        $("mobileUpdated").textContent = updatedLabel ? `갱신 ${updatedLabel}` : "업데이트 완료";
+        $("sideUpdated").textContent = updatedLabel ? `최근 갱신\n${updatedLabel}` : "최근 갱신 확인됨";
+
+        if (model.meta.summary) {
+          $("heroSummary").textContent = model.meta.summary;
+          $("heroSummary").hidden = false;
         } else {
-          const ph = document.createElement("div");
-          ph.className = "lb-content";
-          ph.style.width = "100%";
-          ph.style.height = "100%";
-          ph.innerHTML = carSvgMarkup(v.name);
-          els.lightboxMedia.insertBefore(ph, els.lightboxClose);
+          $("heroSummary").hidden = true;
         }
 
-        els.lightboxTitle.textContent = v.name || "";
-        els.lightboxSub.textContent = [v.category, v.note].filter(Boolean).join(" · ");
-        els.lightboxPrice.innerHTML = '<div class="price-row" style="margin:0;">' + buildPriceHtml(v) + '</div>';
-        els.lightbox.classList.add("open");
-        document.body.style.overflow = "hidden";
+        const pill = $("statusPill");
+        pill.className = "pill " + (status === "live" ? "live" : status === "cache" ? "cache" : "err");
+        pill.textContent = status === "live" ? "실시간 최신" : status === "cache" ? "오프라인 캐시" : "데이터 확인 필요";
+
+        // 출처
+        const footerSrc = $("footerSource");
+        const firstSrcUrl = safeUrl(model.meta.sourceUrl || (model.meta.sources[0]?.url));
+        if (firstSrcUrl) {
+          footerSrc.innerHTML = `출처: <a href="${escapeHtml(firstSrcUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(model.meta.source || model.meta.sources[0]?.title || firstSrcUrl)}</a>`;
+        } else {
+          footerSrc.textContent = model.meta.source ? `출처: ${model.meta.source}` : "데이터 파일: ./weekly_data.json";
+        }
+        $("footerCache").textContent = status === "cache" ? "저장된 캐시 표시 중" : "로컬 오프라인 캐시 저장됨";
+
+        // 1) 배수 보상
+        const fBonuses = model.bonuses.filter((b) => matchesQuery([b.title, b.multiplier, b.description, b.category]));
+        $("countBonuses").textContent = fBonuses.length;
+        $("statBonuses").textContent = model.bonuses.length;
+        $("bonusesBox").innerHTML = fBonuses.length
+          ? `<div class="grid">${fBonuses.map((b) => `
+              <article class="card">
+                <div class="card-top">
+                  <h3 class="card-title">${escapeHtml(b.title)}</h3>
+                  ${b.multiplier ? `<span class="tag green">${escapeHtml(b.multiplier)}</span>` : ""}
+                </div>
+                ${b.description ? `<p class="card-desc">${escapeHtml(b.description)}</p>` : ""}
+                <div class="card-meta">
+                  <span>${escapeHtml(b.category || "보너스 이벤트")}</span>
+                  ${b.gtaPlus ? `<span class="tag purple">GTA+</span>` : ""}
+                </div>
+              </article>`).join("")}</div>`
+          : `<div class="state-box">표시할 배수 보상 항목이 없습니다.</div>`;
+
+        // 2) 차량 (캐러셀 + 리스트)
+        const fVehicles = model.vehicles.filter((v) => matchesQuery([v.name, v.brand, v.source, v.badge, v.note, v.discount]));
+        $("countVehicles").textContent = fVehicles.length;
+        $("statVehicles").textContent = model.vehicles.length;
+
+        const carouselItems = fVehicles.filter((v) =>
+          v.image || /포디움|경품|전시|HSW/.test(v.badge)
+        ).slice(0, 10);
+        const slides = carouselItems.length ? carouselItems : fVehicles.slice(0, 6);
+        slideCount = slides.length;
+        if (slideIndex >= slideCount) slideIndex = 0;
+
+        if (slides.length) {
+          $("carouselBox").innerHTML = `
+            <div class="carousel" id="vehicleCarousel">
+              <div class="carousel-track" id="carouselTrack">
+                ${slides.map((v) => `
+                  <div class="slide">
+                    <div style="position:relative">
+                      ${renderMedia(v.image, v.source || v.badge || "VEHICLE", v.name, "slide-media")}
+                      <div class="media-overlay">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                          ${v.badge ? `<span class="tag ${badgeColor(v.badge)}">${escapeHtml(v.badge)}</span>` : ""}
+                          ${v.source ? `<span class="tag dark">${escapeHtml(v.source)}</span>` : ""}
+                        </div>
+                        ${v.discount ? `<span class="tag rose">${escapeHtml(v.discount)}</span>` : ""}
+                      </div>
+                    </div>
+                    <div class="slide-body">
+                      <div class="slide-info">
+                        ${v.brand ? `<div class="slide-brand">${escapeHtml(v.brand)}</div>` : ""}
+                        <div class="slide-name">${escapeHtml(v.name)}</div>
+                        ${v.note ? `<div class="slide-note">${escapeHtml(v.note)}</div>` : ""}
+                      </div>
+                      ${(v.salePrice || v.price) ? `
+                        <div class="slide-price">
+                          ${v.salePrice && v.price ? `<div class="price-orig">${escapeHtml(v.price)}</div>` : ""}
+                          <div class="price-main">${escapeHtml(v.salePrice || v.price)}</div>
+                        </div>` : ""}
+                    </div>
+                  </div>`).join("")}
+              </div>
+              ${slides.length > 1 ? `
+                <button class="carousel-nav prev" type="button" id="carPrev" aria-label="이전 차량">‹</button>
+                <button class="carousel-nav next" type="button" id="carNext" aria-label="다음 차량">›</button>
+                <div class="carousel-footer">
+                  <div class="dots" id="carDots">
+                    ${slides.map((_, i) => `<button class="dot${i === slideIndex ? " active" : ""}" type="button" data-idx="${i}" aria-label="${i + 1}번 차량"></button>`).join("")}
+                  </div>
+                  <div class="carousel-counter" id="carCounter">${slideIndex + 1} / ${slides.length}</div>
+                </div>` : ""}
+            </div>`;
+          bindCarousel();
+        } else {
+          $("carouselBox").innerHTML = "";
+        }
+
+        $("vehiclesBox").innerHTML = fVehicles.length
+          ? `<div class="grid">${fVehicles.map((v) => `
+              <article class="card v-card">
+                <div style="position:relative">
+                  ${renderMedia(v.image, v.badge || v.source, v.name, "v-thumb")}
+                  <div class="media-overlay">
+                    ${v.badge ? `<span class="tag ${badgeColor(v.badge)}">${escapeHtml(v.badge)}</span>` : "<span></span>"}
+                    ${v.discount ? `<span class="tag rose">${escapeHtml(v.discount)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="v-body">
+                  ${v.brand ? `<div class="slide-brand">${escapeHtml(v.brand)}</div>` : ""}
+                  <h3 class="card-title">${escapeHtml(v.name)}</h3>
+                  ${v.note ? `<p class="card-desc">${escapeHtml(v.note)}</p>` : ""}
+                  <div class="card-meta">
+                    <span>${escapeHtml(v.source || "획득처 미기재")}</span>
+                    <strong style="color:var(--accent)">${escapeHtml(v.salePrice || v.price || "")}</strong>
+                  </div>
+                </div>
+              </article>`).join("")}</div>`
+          : `<div class="state-box">표시할 차량 항목이 없습니다.</div>`;
+
+        // 3) 부동산 · 기타 할인 (접이식)
+        const groupEntries = Object.entries(model.discountGroups)
+          .map(([g, items]) => [g, items.filter((it) => matchesQuery([g, it.title, it.discount, it.description]))])
+          .filter(([, items]) => items.length > 0);
+        const filteredDiscountCount = groupEntries.reduce((s, [, items]) => s + items.length, 0);
+        $("countDiscounts").textContent = filteredDiscountCount;
+        $("statDiscounts").textContent = model.totalDiscounts;
+
+        $("discountsBox").innerHTML = groupEntries.length
+          ? groupEntries.map(([g, items], idx) => `
+              <details class="acc" ${(allDiscountsOpen || searchTerm || idx === 0) ? "open" : ""}>
+                <summary>
+                  <span class="acc-left">
+                    <span>${escapeHtml(g)}</span>
+                    <span class="section-count">${items.length}</span>
+                  </span>
+                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="acc-list">
+                  ${items.map((it) => `
+                    <div class="acc-row">
+                      <div class="acc-row-main">
+                        <div class="acc-row-title">${escapeHtml(it.title)}</div>
+                        ${it.description ? `<div class="acc-row-sub">${escapeHtml(it.description)}</div>` : ""}
+                      </div>
+                      <div class="acc-row-right">
+                        ${it.discount ? `<span class="tag gold">${escapeHtml(it.discount)}</span>` : ""}
+                        ${(it.salePrice || it.price) ? `<span style="font-size:12px;color:var(--muted)">${escapeHtml(it.salePrice || it.price)}</span>` : ""}
+                      </div>
+                    </div>`).join("")}
+                </div>
+              </details>`).join("")
+          : `<div class="state-box">표시할 할인 항목이 없습니다.</div>`;
+
+        // 4) 무기 밴
+        const fGun = model.gunVan.items.filter((it) => matchesQuery([it.title, it.category, it.discount, model.gunVan.location]));
+        $("countGunvan").textContent = fGun.length;
+        $("statGunvan").textContent = model.gunVan.items.length;
+
+        const gvHeader = (model.gunVan.location || model.gunVan.note)
+          ? `<div class="card" style="margin-bottom:10px;background:rgba(96,165,250,0.06);border-color:rgba(96,165,250,0.22)">
+               ${model.gunVan.location ? `<div class="card-title" style="color:var(--blue)">위치: ${escapeHtml(model.gunVan.location)}</div>` : ""}
+               ${model.gunVan.note ? `<p class="card-desc">${escapeHtml(model.gunVan.note)}</p>` : ""}
+             </div>`
+          : "";
+        $("gunvanBox").innerHTML = fGun.length
+          ? gvHeader + `<div class="grid">${fGun.map((it) => `
+              <article class="card">
+                <div class="card-top">
+                  <h3 class="card-title">${escapeHtml(it.title)}</h3>
+                  ${it.discount ? `<span class="tag blue">${escapeHtml(it.discount)}</span>` : ""}
+                </div>
+                <div class="card-meta">
+                  <span>${escapeHtml(it.category)}</span>
+                  <div style="display:flex;gap:6px;align-items:center">
+                    ${it.gtaPlusDiscount ? `<span class="tag purple">GTA+ ${escapeHtml(it.gtaPlusDiscount)}</span>` : ""}
+                    ${it.price ? `<strong style="color:var(--text)">${escapeHtml(it.price)}</strong>` : ""}
+                  </div>
+                </div>
+              </article>`).join("")}</div>`
+          : gvHeader + `<div class="state-box">표시할 무기 밴 항목이 없습니다.</div>`;
+
+        // 5) 주간 도전 & 타임 트라이얼
+        const fChal = model.challenges.filter((c) => matchesQuery([c.kind, c.title, c.reward, c.description]));
+        $("countChallenge").textContent = fChal.length;
+        $("challengeBox").innerHTML = fChal.length
+          ? `<div class="grid">${fChal.map((c) => `
+              <article class="card">
+                <div class="card-top">
+                  <span class="tag gold">${escapeHtml(c.kind)}</span>
+                  ${c.reward ? `<strong style="font-size:13px;color:var(--accent)">${escapeHtml(c.reward)}</strong>` : ""}
+                </div>
+                <h3 class="card-title">${escapeHtml(c.title)}</h3>
+                ${c.description ? `<p class="card-desc">${escapeHtml(c.description)}</p>` : ""}
+              </article>`).join("")}</div>`
+          : `<div class="state-box">표시할 주간 도전 항목이 없습니다.</div>`;
       }
 
-      function closeLightbox() {
-        els.lightbox.classList.remove("open");
-        document.body.style.overflow = "";
+      function badgeColor(badge) {
+        if (/포디움/.test(badge)) return "gold";
+        if (/경품/.test(badge)) return "green";
+        if (/HSW|폐차장/.test(badge)) return "purple";
+        if (/전시|시승/.test(badge)) return "blue";
+        return "green";
       }
 
-      function setActiveNav(id) {
-        if (state.activeSection === id) return;
-        state.activeSection = id;
-        const pills = els.navStrip.querySelectorAll(".nav-pill");
-        pills.forEach((pill) => {
-          const active = pill.getAttribute("data-nav-id") === id;
-          pill.classList.toggle("active", active);
-          if (active) {
-            const targetLeft = pill.offsetLeft - (els.navStrip.clientWidth - pill.clientWidth) / 2;
-            els.navStrip.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
-          }
+      // 캐러셀 제어 + 터치 스와이프
+      function bindCarousel() {
+        const track = $("carouselTrack");
+        if (!track || slideCount <= 1) return;
+
+        const go = (idx) => {
+          slideIndex = (idx + slideCount) % slideCount;
+          track.style.transform = `translateX(-${slideIndex * 100}%)`;
+          document.querySelectorAll("#carDots .dot").forEach((d, i) => d.classList.toggle("active", i === slideIndex));
+          const cnt = $("carCounter");
+          if (cnt) cnt.textContent = `${slideIndex + 1} / ${slideCount}`;
+        };
+
+        go(slideIndex);
+        $("carPrev")?.addEventListener("click", () => go(slideIndex - 1));
+        $("carNext")?.addEventListener("click", () => go(slideIndex + 1));
+        document.querySelectorAll("#carDots .dot").forEach((d) => {
+          d.addEventListener("click", () => go(Number(d.dataset.idx)));
+        });
+
+        let startX = 0;
+        let dx = 0;
+        track.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; dx = 0; }, { passive: true });
+        track.addEventListener("touchmove", (e) => { dx = e.touches[0].clientX - startX; }, { passive: true });
+        track.addEventListener("touchend", () => {
+          if (Math.abs(dx) > 42) go(dx < 0 ? slideIndex + 1 : slideIndex - 1);
+          dx = 0;
         });
       }
 
-      function updateScrollSpy() {
-        if (Date.now() < state.manualScrollUntil) return;
-        const nodes = Array.from(document.querySelectorAll("section[data-section]"));
-        if (!nodes.length) return;
-        const offset = (els.stickyChrome.getBoundingClientRect().height || 130) + 28;
-        const scrollBottom = window.innerHeight + window.scrollY;
-        const docHeight = document.documentElement.scrollHeight;
-
-        if (docHeight - scrollBottom <= 24) {
-          setActiveNav(nodes[nodes.length - 1].getAttribute("data-section"));
-          return;
-        }
-
-        let current = nodes[0].getAttribute("data-section");
-        for (const node of nodes) {
-          const top = node.getBoundingClientRect().top;
-          if (top - offset <= 0) {
-            current = node.getAttribute("data-section");
-          } else {
-            break;
-          }
-        }
-        setActiveNav(current);
-      }
-
-      async function loadWeeklyData(manual) {
-        if (manual) els.refreshBtn.classList.add("spinning");
-        state.statusNote = "";
+      // 데이터 로드 (실시간 → 실패 시 로컬 캐시 폴백)
+      async function loadData(isManual = false) {
+        const btns = [$("mobileRefreshBtn"), $("sideRefreshBtn")];
+        btns.forEach((b) => b?.classList.add("spinning"));
         try {
-          const res = await fetch("./weekly_data.json?t=" + Date.now(), { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const json = await res.json();
-          if (json && typeof json === "object") {
-            state.data = json;
-          }
+          const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const raw = await res.json();
+          localStorage.setItem(CACHE_KEY, JSON.stringify(raw));
+          renderAll(normalizeData(raw), "live");
         } catch (err) {
-          state.data = FALLBACK_DATA;
-          state.statusNote = "weekly_data.json을 불러오지 못해 기본 샘플을 표시합니다.";
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            try {
+              renderAll(normalizeData(JSON.parse(cached)), "cache");
+              return;
+            } catch (_) {}
+          }
+          $("loadingArea").hidden = true;
+          $("contentArea").hidden = true;
+          $("statusPill").className = "pill err";
+          $("statusPill").textContent = "연결 실패";
+          $("errorArea").hidden = false;
+          $("errorArea").innerHTML = `
+            <div class="state-box">
+              <strong>weekly_data.json을 불러오지 못했습니다.</strong>
+              저장소 루트에 <code>weekly_data.json</code> 파일이 생성되었는지, JSON 형식이 올바른지 확인해 주세요. (${escapeHtml(err.message)})
+              ${isManual ? "<br/>잠시 후 다시 시도해 보세요." : ""}
+            </div>`;
         } finally {
-          renderAll();
-          if (manual) setTimeout(() => els.refreshBtn.classList.remove("spinning"), 300);
+          btns.forEach((b) => b?.classList.remove("spinning"));
         }
       }
 
-      // 이벤트 연결
-      document.addEventListener("click", (e) => {
-        const viewBtn = e.target.closest("[data-view-mode]");
-        if (viewBtn) {
-          state.viewMode = viewBtn.getAttribute("data-view-mode");
-          localStorage.setItem(STORAGE_VIEW, state.viewMode);
-          applyViewMode();
-          renderAll();
-          return;
+      // Scroll-spy (PC 사이드바 + 모바일 도크 동기화)
+      function setupScrollSpy() {
+        const sections = Array.from(document.querySelectorAll("section.block"));
+        const navLinks = Array.from(document.querySelectorAll(".nav-item[data-spy]"));
+        const setActive = (id) => {
+          navLinks.forEach((el) => el.classList.toggle("active", el.dataset.spy === id));
+        };
+
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (visible.length) setActive(visible[0].target.id);
+          }, { rootMargin: "-15% 0px -65% 0px", threshold: [0.05, 0.25, 0.5] });
+          sections.forEach((sec) => observer.observe(sec));
         }
 
-        const carBtn = e.target.closest("[data-car-layout]");
-        if (carBtn) {
-          state.carLayout = carBtn.getAttribute("data-car-layout");
-          localStorage.setItem(STORAGE_CAR, state.carLayout);
-          renderAll();
-          return;
-        }
-
-        const moveBtn = e.target.closest("[data-carousel-move]");
-        if (moveBtn) {
-          const track = document.getElementById("vehicleTrack");
-          const card = track ? track.querySelector(".vehicle-card") : null;
-          if (track && card) {
-            const dir = Number(moveBtn.getAttribute("data-carousel-move"));
-            track.scrollBy({ left: dir * (card.getBoundingClientRect().width + 11), behavior: "smooth" });
-          }
-          return;
-        }
-
-        const navBtn = e.target.closest("[data-nav-id]");
-        if (navBtn) {
-          const id = navBtn.getAttribute("data-nav-id");
-          const target = document.getElementById("sec-" + id);
-          if (target) {
-            state.manualScrollUntil = Date.now() + 700;
-            setActiveNav(id);
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-          return;
-        }
-
-        const toggleBtn = e.target.closest("[data-toggle-section]");
-        if (toggleBtn) {
-          const id = toggleBtn.getAttribute("data-toggle-section");
-          if (state.collapsed.has(id)) state.collapsed.delete(id);
-          else state.collapsed.add(id);
-          const card = document.getElementById("sec-" + id);
-          if (card && !state.query.trim()) {
-            const isCol = state.collapsed.has(id);
-            card.classList.toggle("is-collapsed", isCol);
-            toggleBtn.setAttribute("aria-expanded", String(!isCol));
-          }
-          updateScrollSpy();
-          return;
-        }
-
-        const lbTrigger = e.target.closest("[data-lightbox-idx]");
-        if (lbTrigger) {
-          openLightbox(Number(lbTrigger.getAttribute("data-lightbox-idx")));
-          return;
-        }
-
-        if (e.target === els.lightbox || e.target.closest("#lightboxClose")) {
-          closeLightbox();
-        }
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && els.lightbox.classList.contains("open")) {
-          closeLightbox();
-        }
-      });
-
-      els.searchInput.addEventListener("input", (e) => {
-        state.query = e.target.value;
-        renderAll();
-      });
-
-      els.clearSearchBtn.addEventListener("click", () => {
-        state.query = "";
-        els.searchInput.value = "";
-        els.searchInput.focus();
-        renderAll();
-      });
-
-      els.refreshBtn.addEventListener("click", () => loadWeeklyData(true));
-
-      window.addEventListener("resize", () => {
-        applyViewMode();
-        updateScrollSpy();
-      });
-
-      window.addEventListener("scroll", () => {
-        if (state.scrollTicking) return;
-        state.scrollTicking = true;
-        requestAnimationFrame(() => {
-          updateScrollSpy();
-          state.scrollTicking = false;
+        navLinks.forEach((el) => {
+          el.addEventListener("click", () => setActive(el.dataset.spy));
         });
-      }, { passive: true });
+      }
 
-      applyViewMode();
-      renderAll();
-      loadWeeklyData(false);
+      // 이벤트 바인딩
+      $("mobileRefreshBtn")?.addEventListener("click", () => loadData(true));
+      $("sideRefreshBtn")?.addEventListener("click", () => loadData(true));
+
+      const searchInput = $("searchInput");
+      const searchClear = $("searchClear");
+      searchInput?.addEventListener("input", () => {
+        searchTerm = searchInput.value.trim().toLowerCase();
+        searchClear.classList.toggle("show", Boolean(searchTerm));
+        if (currentModel) renderAll(currentModel, $("statusPill").classList.contains("cache") ? "cache" : "live");
+      });
+      searchClear?.addEventListener("click", () => {
+        searchInput.value = "";
+        searchTerm = "";
+        searchClear.classList.remove("show");
+        if (currentModel) renderAll(currentModel, $("statusPill").classList.contains("cache") ? "cache" : "live");
+      });
+
+      $("toggleAllBtn")?.addEventListener("click", () => {
+        allDiscountsOpen = !allDiscountsOpen;
+        document.querySelectorAll("details.acc").forEach((d) => { d.open = allDiscountsOpen; });
+        $("toggleAllBtn").textContent = allDiscountsOpen ? "할인 모두 접기" : "할인 모두 펼치기";
+      });
+
+      setupPWA();
+      setupScrollSpy();
+      loadData(false);
     })();
   </script>
 </body>
