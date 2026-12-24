@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-24T14:06:49Z",
+  "updatedAt": "2026-12-24T14:25:01Z",
   "weekTitle": "크리스마스 주간 이벤트 업데이트",
-  "period": "2026년 12월 23일 ~ 12월 29일",
+  "period": "2026년 12월 24일 ~ 12월 30일",
   "source": "Bing 뉴스",
-  "sourceUrl": "https://rockstarintel.com/gta-online-event-week-christmas-weekly-update-december-23rd-29th/",
+  "sourceUrl": "https://powerupgaming.co.uk/2026/12/23/gta-online-weekly-update-december-24-30/",
   "isSample": false,
   "bonusPayouts": [
     {
@@ -17,12 +17,12 @@
       "note": "GTA$ 및 RP"
     },
     {
-      "title": "Holiday Adversary Modes (Entourage Festive Remix, Beast vs. Slasher)",
+      "title": "Community Series",
       "multiplier": "2X",
       "note": "GTA$ 및 RP"
     },
     {
-      "title": "Community Series",
+      "title": "Holiday Adversary Modes",
       "multiplier": "2X",
       "note": "GTA$ 및 RP"
     },
@@ -48,306 +48,176 @@
       "salePrice": 0,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/1/1c/MonstroCiti-GTAOe-front.png/revision/latest/scale-to-width-down/800?cb=20230613222526",
       "fallbacks": [],
-      "note": "Southern San Andreas Super Autos 사이트에서 무료 클레임",
-      "link": ""
-    },
-    {
-      "name": "Pegassi Torero",
-      "brand": "Pegassi",
-      "category": "Sports Classics",
-      "tag": "수상 차량",
-      "discountPercent": 0,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/4/47/Torero-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143234",
-      "fallbacks": [],
-      "note": "Salvage Yard The Podium Robbery",
-      "link": ""
-    },
-    {
-      "name": "Karin Hotring Everon",
-      "brand": "Karin",
-      "category": "Sports",
-      "tag": "수상 차량",
-      "discountPercent": 0,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/6/68/HotringEveron-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251025212834",
-      "fallbacks": [],
-      "note": "Salvage Yard The Duggan Ship Robbery",
-      "link": ""
-    },
-    {
-      "name": "Grotti Cheetah Classic",
-      "brand": "Grotti",
-      "category": "Sports Classics",
-      "tag": "수상 차량",
-      "discountPercent": 0,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/3/38/CheetahClassic-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143349",
-      "fallbacks": [],
-      "note": "Salvage Yard The Gangbanger Robbery",
+      "note": "Southern Sanas Super Autos에서 무료 획득",
       "link": ""
     },
     {
       "name": "Nagasaki Shinobi",
       "brand": "Nagasaki",
-      "category": "Motorcycle",
+      "category": "오토바이",
       "tag": "포디움",
-      "discountPercent": 0,
+      "discountPercent": 100,
       "originalPrice": 2480500,
       "salePrice": 0,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/a/ad/Shinobi-GTAOe-front.png/revision/latest/scale-to-width-down/800?cb=20211223015841",
       "fallbacks": [],
-      "note": "Lucky Wheel 포디움 차량",
+      "note": "다이아몬드 카지노 포디움 차량",
       "link": ""
     },
     {
       "name": "Übermacht SC1",
       "brand": "Übermacht",
-      "category": "Super",
-      "tag": "수상 차량",
+      "category": "슈퍼카",
+      "tag": "할인",
       "discountPercent": 0,
       "originalPrice": 950000,
       "salePrice": 0,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/d/d4/SC1-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251002012331",
       "fallbacks": [],
-      "note": "LS Car Meet Prize Ride",
+      "note": "LS 자동차 모임 상품 차량",
       "link": ""
     },
     {
       "name": "Penaud La Coureuse",
       "brand": "Penaud",
-      "category": "Sports",
+      "category": "스포츠카",
       "tag": "시승",
       "discountPercent": 0,
-      "originalPrice": 0,
+      "originalPrice": 1990000,
       "salePrice": 0,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/a/a0/LaCoureuse-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251012114131",
       "fallbacks": [],
-      "note": "Hao Premium Test Ride",
+      "note": "하오의 프리미엄 시승 차량",
       "link": ""
     },
     {
       "name": "Pegassi Tempesta",
       "brand": "Pegassi",
-      "category": "Super",
+      "category": "슈퍼카",
       "tag": "시승",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1329000,
+      "salePrice": 930300,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/f/f1/Tempesta-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251002012902",
       "fallbacks": [],
-      "note": "Test Track / 30% 할인",
+      "note": "시승 및 30% 할인",
       "link": ""
     },
     {
       "name": "Pfister Neon",
       "brand": "Pfister",
-      "category": "Sports",
+      "category": "스포츠카",
       "tag": "시승",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1500000,
+      "salePrice": 1050000,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/c/c0/Neon-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20171220191339",
       "fallbacks": [],
-      "note": "Test Track / 30% 할인",
+      "note": "시승 및 30% 할인",
       "link": ""
     },
     {
       "name": "Schyster Deviant",
       "brand": "Schyster",
-      "category": "Muscle",
+      "category": "머슬카",
       "tag": "시승",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 512000,
+      "salePrice": 358400,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/0/01/Deviant-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20181214181627",
       "fallbacks": [],
-      "note": "Test Track / 30% 할인",
+      "note": "시승 및 30% 할인",
       "link": ""
     },
     {
       "name": "Annis Hardy",
       "brand": "Annis",
-      "category": "Sports",
-      "tag": "시승",
+      "category": "스포츠카",
+      "tag": "할인",
       "discountPercent": 0,
-      "originalPrice": 0,
+      "originalPrice": 1380000,
       "salePrice": 0,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/1/1b/Hardy-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20250619002546",
       "fallbacks": [],
-      "note": "Luxury Autos Car Dealership",
+      "note": "럭셔리 오토 전시장",
       "link": ""
     },
     {
       "name": "Benefactor LRC GT",
       "brand": "Benefactor",
-      "category": "Sports",
-      "tag": "시승",
+      "category": "스포츠카",
+      "tag": "할인",
       "discountPercent": 0,
-      "originalPrice": 0,
+      "originalPrice": 2650000,
       "salePrice": 0,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/4/42/SchlagenGT-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20190107163325",
       "fallbacks": [],
-      "note": "Luxury Autos Car Dealership",
+      "note": "럭셔리 오토 전시장 / GTA+ 회원 무료",
       "link": ""
     },
     {
       "name": "HVY Nightshark",
       "brand": "HVY",
-      "category": "Off-Road",
-      "tag": "시승",
+      "category": "오프로드",
+      "tag": "할인",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1245000,
+      "salePrice": 871500,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/0/0c/Nightshark-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143609",
       "fallbacks": [],
-      "note": "Premium Deluxe Motorsport / 30% 할인",
+      "note": "시몬의 전시장",
       "link": ""
     },
     {
       "name": "BF Dune FAV",
       "brand": "BF",
-      "category": "Off-Road",
-      "tag": "시승",
+      "category": "오프로드",
+      "tag": "할인",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1130500,
+      "salePrice": 791350,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/6/65/DuneFAV-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143657",
       "fallbacks": [],
-      "note": "Premium Deluxe Motorsport / 30% 할인",
+      "note": "시몬의 전시장",
       "link": ""
     },
     {
       "name": "Ocelot Ardent",
       "brand": "Ocelot",
-      "category": "Sports Classics",
-      "tag": "시승",
+      "category": "스포츠카",
+      "tag": "할인",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1150000,
+      "salePrice": 805000,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/8/80/Ardent-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143447",
       "fallbacks": [],
-      "note": "Premium Deluxe Motorsport / 30% 할인",
+      "note": "시몬의 전시장",
       "link": ""
     },
     {
       "name": "Übermacht Revolter",
       "brand": "Übermacht",
-      "category": "Sports",
-      "tag": "시승",
+      "category": "스포츠카",
+      "tag": "할인",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1610000,
+      "salePrice": 1127000,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/e/e8/Revolter-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20171218203456",
       "fallbacks": [],
-      "note": "Premium Deluxe Motorsport / 30% 할인",
+      "note": "시몬의 전시장",
       "link": ""
     },
     {
       "name": "Maxwell Vagrant",
       "brand": "Maxwell",
-      "category": "Off-Road",
-      "tag": "시승",
+      "category": "오프로드",
+      "tag": "할인",
       "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
+      "originalPrice": 1228400,
+      "salePrice": 859880,
       "image": "https://static.wikia.nocookie.net/gtawiki/images/2/27/Vagrant-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20191213212807",
       "fallbacks": [],
-      "note": "Premium Deluxe Motorsport / 30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Classique Broadway",
-      "brand": "Classique",
-      "category": "Muscle",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/5/52/Broadway-GTAOe-front.png/revision/latest/scale-to-width-down/800?cb=20221220172522",
-      "fallbacks": [],
-      "note": "30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Declasse Drift Yosemite",
-      "brand": "Declasse",
-      "category": "Muscle",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/c/c0/DriftYosemite-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20260115102622",
-      "fallbacks": [],
-      "note": "30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Declasse Tulip M-100",
-      "brand": "Declasse",
-      "category": "Muscle",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/f/fd/TulipM100-GTAOe-front.png/revision/latest/scale-to-width-down/800?cb=20221220172549",
-      "fallbacks": [],
-      "note": "30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Grotti Turismo Classic",
-      "brand": "Grotti",
-      "category": "Sports Classics",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/9/9a/TurismoClassic-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170314170520",
-      "fallbacks": [],
-      "note": "30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Invetero Coquette D1",
-      "brand": "Invetero",
-      "category": "Sports Classics",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/e/e1/CoquetteD1-GTAOe-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20240625175334",
-      "fallbacks": [],
-      "note": "30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Vapid Trophy Truck",
-      "brand": "Vapid",
-      "category": "Off-Road",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/e/ec/TrophyTruck-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20160712122948",
-      "fallbacks": [],
-      "note": "30% 할인",
-      "link": ""
-    },
-    {
-      "name": "Vapid Winky",
-      "brand": "Vapid",
-      "category": "Off-Road",
-      "tag": "할인",
-      "discountPercent": 30,
-      "originalPrice": 0,
-      "salePrice": 0,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/5/59/Winky-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20201216100324",
-      "fallbacks": [],
-      "note": "30% 할인",
+      "note": "시몬의 전시장",
       "link": ""
     }
   ],
@@ -356,44 +226,79 @@
     {
       "name": "HSW Upgrades",
       "discountPercent": 40,
-      "note": "40% off"
+      "note": "하오 스페셜 웍스 업그레이드 40% 할인"
+    },
+    {
+      "name": "Classique Broadway",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
+    },
+    {
+      "name": "Declasse Drift Yosemite",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
+    },
+    {
+      "name": "Declasse Tulip M-100",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
+    },
+    {
+      "name": "Grotti Turismo Classic",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
+    },
+    {
+      "name": "Invetero Coquette D1",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
+    },
+    {
+      "name": "Vapid Trophy Truck",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
+    },
+    {
+      "name": "Vapid Winky",
+      "discountPercent": 30,
+      "note": "차량 30% 할인"
     }
   ],
   "gunVan": [
     {
       "name": "Candy Cane",
       "discountPercent": 100,
-      "note": "FREE"
+      "note": "근접 무기 (무료)"
     },
     {
       "name": "Snowball Launcher",
       "discountPercent": 100,
-      "note": "FREE"
+      "note": "무기 (무료)"
     },
     {
       "name": "Firework Launcher",
       "discountPercent": 100,
-      "note": "FREE"
+      "note": "무기 (무료)"
     },
     {
       "name": "Widowmaker",
-      "discountPercent": 10,
-      "note": "GTA+ FREE (기본 10% 할인)"
-    },
-    {
-      "name": "El Strickler",
-      "discountPercent": 10,
-      "note": "GTA+ FREE (기본 10% 할인)"
+      "discountPercent": 50,
+      "note": "무기 50% 할인 (GTA+ 회원 무료)"
     },
     {
       "name": "Railgun",
       "discountPercent": 10,
-      "note": "GTA+ FREE (기본 10% 할인)"
+      "note": "무기 10% 할인"
+    },
+    {
+      "name": "Stun Gun",
+      "discountPercent": 10,
+      "note": "무기 10% 할인"
     }
   ],
   "weeklyChallenge": {
-    "title": "스노우볼 데스매치 5회 승리",
-    "description": "스노우볼 데스매치를 5회 승리하세요.",
+    "title": "눈뭉치 데스매치 5회 승리하기",
+    "description": "눈뭉치 데스매치 모드에서 5회 승리를 달성하세요.",
     "reward": "GTA$200,000"
   }
 }
