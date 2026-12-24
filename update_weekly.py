@@ -1,4 +1,5 @@
 import datetime
+import email.utils
 import html
 import json
 import os
@@ -9,7 +10,10 @@ import urllib.parse
 import urllib.request
 
 OUTPUT_FILE = "weekly_data.json"
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+DEFAULT_MODEL = (
+    os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    or "gemini-3.5-flash-lite"
+)
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -53,6 +57,13 @@ SCHEMA_TEXT = """{
 }"""
 
 
+class GeminiApiError(RuntimeError):
+    def __init__(self, code: int, body: str):
+        self.code = code
+        self.body = body
+        super().__init__(f"HTTP {code}: {body[:400]}")
+
+
 def http_get_text(url: str, timeout: int = 20, accept: str = "*/*") -> str:
     req = urllib.request.Request(
         url,
@@ -70,6 +81,7 @@ def http_get_text(url: str, timeout: int = 20, accept: str = "*/*") -> str:
 def strip_html(raw: str) -> str:
     text = re.sub(r"<script[\s\S]*?</script>", " ", raw, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
+    text = re.sub(r"<noscript[\s\S]*?</noscript>", " ", text, flags=re.I)
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"</(p|div|li|h[1-6]|tr)>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
@@ -79,26 +91,97 @@ def strip_html(raw: str) -> str:
     return text.strip()
 
 
+def is_challenge_page(text: str) -> bool:
+    sample = text[:3000].lower()
+    markers = (
+        "just a moment",
+        "checking your browser",
+        "cf-browser-verification",
+        "enable javascript and cookies",
+        "attention required! | cloudflare",
+    )
+    return any(m in sample for m in markers)
+
+
+def extract_tag_text(block: str, tag: str) -> str:
+    m = re.search(
+        rf"<{tag}(?:\s+[^>]*)?>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?</{tag}>",
+        block,
+        flags=re.I,
+    )
+    if not m:
+        return ""
+    return html.unescape(m.group(1).strip()).strip()
+
+
+def parse_pub_date(date_str: str) -> float:
+    if not date_str:
+        return 0.0
+    try:
+        dt = email.utils.parsedate_to_datetime(date_str)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        return 0.0
+
+
+def unwrap_bing_url(link: str) -> str:
+    try:
+        parsed = urllib.parse.urlparse(link)
+        if "bing.com" in parsed.netloc.lower():
+            qs = urllib.parse.parse_qs(parsed.query)
+            if qs.get("url"):
+                return qs["url"][0]
+    except Exception:
+        pass
+    return link
+
+
 def fetch_source_from_url(url: str) -> tuple[str, str, str]:
-    body = http_get_text(url)
+    raw = http_get_text(url, timeout=18)
     title = url
-    m = re.search(r"<title[^>]*>(.*?)</title>", body, flags=re.I | re.S)
-    if m:
-        title = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
-    return title, url, strip_html(body)[:18000]
+    tm = re.search(r"<title[^>]*>([\s\S]*?)</title>", raw, flags=re.I)
+    if tm:
+        title = html.unescape(re.sub(r"<[^>]+>", "", tm.group(1))).strip()
+
+    if is_challenge_page(raw):
+        raise RuntimeError("봇 차단 페이지 응답")
+
+    article_blocks = re.findall(r"<article\b[^>]*>([\s\S]*?)</article>", raw, flags=re.I)
+    if article_blocks:
+        best = max((strip_html(b) for b in article_blocks), key=len, default="")
+        if len(best) >= 500:
+            return title, url, best[:16000]
+
+    main_m = re.search(r"<main\b[^>]*>([\s\S]*?)</main>", raw, flags=re.I)
+    if main_m:
+        best = strip_html(main_m.group(1))
+        if len(best) >= 500:
+            return title, url, best[:16000]
+
+    return title, url, strip_html(raw)[:16000]
 
 
 def score_weekly_post(title: str, body: str, stickied: bool = False) -> int:
     lower_title = title.lower()
     lower_body = body.lower()
     score = 4 if stickied else 0
+    if "gta" in lower_title or "gta online" in lower_body or "gta 5" in lower_body:
+        score += 2
     if "weekly" in lower_title and "update" in lower_title:
         score += 5
-    if any(k in lower_title for k in ("weekly update", "bonuses", "discounts", "gun van", "podium")):
+    if any(
+        k in lower_title
+        for k in ("weekly update", "bonuses", "discounts", "gun van", "podium", "prize ride")
+    ):
         score += 3
     if len(body) > 250:
-        score += 3
-    if any(k in lower_body for k in ("gun van", "podium", "discounts", "bonus")):
+        score += 2
+    if any(
+        k in lower_body
+        for k in ("gun van", "podium", "discounts", "bonus", "prize ride", "gta$", "2x", "3x", "4x")
+    ):
         score += 3
     return score
 
@@ -122,7 +205,7 @@ def fetch_reddit_weekly_post(errors: list[str]) -> tuple[str, str, str] | None:
             title = str(post.get("title", ""))
             selftext = str(post.get("selftext", ""))
             score = score_weekly_post(title, selftext, bool(post.get("stickied")))
-            if score >= 5 and len(selftext) > 150:
+            if score >= 6 and len(selftext) > 150:
                 permalink = post.get("permalink", "")
                 post_url = f"https://www.reddit.com{permalink}" if permalink else endpoint
                 created = float(post.get("created_utc", 0) or 0)
@@ -133,27 +216,27 @@ def fetch_reddit_weekly_post(errors: list[str]) -> tuple[str, str, str] | None:
         _, _, title, post_url, selftext = candidates[0]
         return title, post_url, selftext[:18000]
 
-    rss_url = "https://www.reddit.com/r/gtaonline/.rss?limit=20"
-    try:
-        xml = http_get_text(rss_url, accept="application/atom+xml, application/xml, text/xml")
-        entries = re.findall(r"<entry>([\s\S]*?)</entry>", xml, flags=re.I)
-        for entry in entries:
-            tm = re.search(r"<title[^>]*>([\s\S]*?)</title>", entry, flags=re.I)
-            lm = re.search(r'<link[^>]*href="([^"]+)"', entry, flags=re.I)
-            cm = re.search(r"<content[^>]*>([\s\S]*?)</content>", entry, flags=re.I)
-            title = html.unescape(tm.group(1)).strip() if tm else ""
-            link = html.unescape(lm.group(1)).strip() if lm else rss_url
-            body = strip_html(html.unescape(cm.group(1))) if cm else ""
-            score = score_weekly_post(title, body, False)
-            if score >= 5 and len(body) > 150:
-                candidates.append((score, 0.0, title, link, body))
-    except Exception as exc:
-        errors.append(f"Reddit RSS: {exc}")
-
-    if candidates:
-        candidates.sort(key=lambda item: item[0], reverse=True)
-        _, _, title, post_url, body = candidates[0]
-        return title, post_url, body[:18000]
+    for rss_url in (
+        "https://www.reddit.com/r/gtaonline/hot/.rss?limit=20",
+        "https://www.reddit.com/r/gtaonline/.rss?limit=20",
+    ):
+        try:
+            xml = http_get_text(rss_url, accept="application/atom+xml, application/xml, text/xml")
+            entries = re.findall(r"<entry>([\s\S]*?)</entry>", xml, flags=re.I)
+            for entry in entries:
+                title = strip_html(extract_tag_text(entry, "title"))
+                lm = re.search(r'<link[^>]*href="([^"]+)"', entry, flags=re.I)
+                link = html.unescape(lm.group(1)).strip() if lm else rss_url
+                body = strip_html(extract_tag_text(entry, "content"))
+                score = score_weekly_post(title, body, False)
+                if score >= 6 and len(body) > 150:
+                    candidates.append((score, 0.0, title, link, body))
+            if candidates:
+                candidates.sort(key=lambda item: item[0], reverse=True)
+                _, _, title, post_url, body = candidates[0]
+                return title, post_url, body[:18000]
+        except Exception as exc:
+            errors.append(f"Reddit RSS ({rss_url}): {exc}")
 
     return None
 
@@ -168,16 +251,13 @@ def fetch_rockstar_newswire_rss(errors: list[str]) -> tuple[str, str, str] | Non
 
     items = re.findall(r"<item>([\s\S]*?)</item>", xml, flags=re.I)
     if not items:
-        errors.append("Rockstar RSS: <item> 항목 없음")
+        errors.append("Rockstar RSS: 항목 없음")
         return None
 
     for item in items:
-        tm = re.search(r"<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", item, flags=re.I | re.S)
-        lm = re.search(r"<link>(.*?)</link>", item, flags=re.I | re.S)
-        dm = re.search(r"<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?</description>", item, flags=re.I)
-        title = html.unescape(tm.group(1)).strip() if tm else ""
-        link = html.unescape(lm.group(1)).strip() if lm else ""
-        desc = strip_html(dm.group(1)) if dm else ""
+        title = strip_html(extract_tag_text(item, "title"))
+        link = extract_tag_text(item, "link")
+        desc = strip_html(extract_tag_text(item, "description"))
         blob = f"{title} {desc}".lower()
         if "gta online" in blob and any(
             w in blob for w in ("bonus", "discount", "double", "triple", "gta$", "vehicle", "hsw")
@@ -192,7 +272,133 @@ def fetch_rockstar_newswire_rss(errors: list[str]) -> tuple[str, str, str] | Non
                     pass
             return title, link or rss_url, full_text[:18000]
 
-    errors.append("Rockstar RSS: 최근 GTA 온라인 주간 업데이트 항목 없음")
+    errors.append("Rockstar RSS: 최근 GTA 온라인 항목 없음")
+    return None
+
+
+def fetch_news_rss_sources(errors: list[str]) -> tuple[str, str, str, str] | None:
+    feeds = [
+        (
+            "Bing 뉴스",
+            "https://www.bing.com/news/search?q=GTA+Online+weekly+update+bonuses+discounts&format=rss",
+        ),
+        (
+            "Google 뉴스",
+            "https://news.google.com/rss/search?q=GTA+Online+weekly+update+bonuses+discounts+when:14d&hl=en-US&gl=US&ceid=US:en",
+        ),
+    ]
+    now_ts = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    entries = []
+    seen_urls: set[str] = set()
+
+    for feed_name, feed_url in feeds:
+        try:
+            xml = http_get_text(
+                feed_url,
+                timeout=20,
+                accept="application/rss+xml, application/xml, text/xml, */*",
+            )
+        except Exception as exc:
+            errors.append(f"{feed_name} RSS: {exc}")
+            continue
+
+        items = re.findall(r"<item>([\s\S]*?)</item>", xml, flags=re.I)
+        if not items:
+            errors.append(f"{feed_name} RSS: 항목 없음")
+            continue
+
+        for item in items:
+            title = strip_html(extract_tag_text(item, "title"))
+            raw_link = extract_tag_text(item, "link")
+            link = unwrap_bing_url(raw_link)
+            desc = strip_html(extract_tag_text(item, "description"))
+            pub_str = extract_tag_text(item, "pubDate")
+            pub_ts = parse_pub_date(pub_str)
+            if pub_ts > 0 and (now_ts - pub_ts) > 14 * 86400:
+                continue
+
+            blob = f"{title} {desc}".lower()
+            if "gta" not in blob:
+                continue
+            if not any(
+                k in blob
+                for k in (
+                    "weekly",
+                    "bonus",
+                    "discount",
+                    "gun van",
+                    "podium",
+                    "prize ride",
+                    "2x",
+                    "3x",
+                    "4x",
+                )
+            ):
+                continue
+
+            dedup_key = link.lower().split("?")[0] if link else title.lower()
+            if dedup_key in seen_urls:
+                continue
+            seen_urls.add(dedup_key)
+
+            score = score_weekly_post(title, desc, False)
+            fresh = 1 if (pub_ts > 0 and (now_ts - pub_ts) <= 10 * 86400) else 0
+            entries.append((fresh, score, pub_ts, feed_name, title, link, desc, pub_str))
+
+    if not entries:
+        return None
+
+    entries.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+
+    fetched_articles = []
+    for _, _, _, feed_name, title, link, desc, pub_str in entries[:6]:
+        if not link.startswith("http") or "news.google.com/rss/articles" in link:
+            continue
+        try:
+            page_title, page_url, page_text = fetch_source_from_url(link)
+            low = page_text.lower()
+            keyword_hits = sum(
+                1
+                for k in (
+                    "discount",
+                    "bonus",
+                    "gun van",
+                    "podium",
+                    "prize ride",
+                    "gta$",
+                    "2x",
+                    "3x",
+                    "4x",
+                )
+                if k in low
+            )
+            if len(page_text) >= 600 and keyword_hits >= 2:
+                fetched_articles.append(
+                    (keyword_hits, feed_name, page_title or title, page_url, pub_str, page_text[:8500])
+                )
+            if len(fetched_articles) >= 2:
+                break
+        except Exception as exc:
+            errors.append(f"기사 접속 실패 ({link[:50]}): {exc}")
+            continue
+
+    if fetched_articles:
+        fetched_articles.sort(key=lambda x: x[0], reverse=True)
+        lead = fetched_articles[0]
+        parts = []
+        for idx, (_, fn, t, u, pub_str, txt) in enumerate(fetched_articles, start=1):
+            parts.append(f"--- 기사 {idx} ({fn}, {pub_str}) ---\n제목: {t}\n링크: {u}\n{txt}")
+        return lead[1], lead[2], lead[3], "\n\n".join(parts)[:18000]
+
+    # 개별 기사 본문 접속이 모두 막혔을 때 RSS 제목·요약 조합 사용
+    snippets = []
+    for _, _, _, feed_name, title, link, desc, pub_str in entries[:8]:
+        snippets.append(f"- [{feed_name} | {pub_str}] {title}\n  {desc}\n  {link}")
+    combined = "\n".join(snippets)
+    if len(combined) >= 250:
+        lead = entries[0]
+        return f"{lead[3]} RSS 요약", lead[4], lead[5], combined[:18000]
+
     return None
 
 
@@ -210,6 +416,10 @@ def collect_weekly_source(errors: list[str]) -> tuple[str | None, str | None, st
     if rockstar:
         return "Rockstar Newswire", *rockstar
 
+    news = fetch_news_rss_sources(errors)
+    if news:
+        return news
+
     return None, None, None, None
 
 
@@ -226,7 +436,7 @@ def extract_json_object(text: str) -> dict:
     decoder = json.JSONDecoder()
     for m in re.finditer(r"\{", cleaned):
         try:
-            obj, _ = decoder.raw_decode(cleaned[m.start():])
+            obj, _ = decoder.raw_decode(cleaned[m.start() :])
             if isinstance(obj, dict) and (
                 "bonusPayouts" in obj or "vehicles" in obj or "weekTitle" in obj
             ):
@@ -237,10 +447,84 @@ def extract_json_object(text: str) -> dict:
     raise RuntimeError(f"JSON 파싱 실패 (응답 앞부분): {cleaned[:400]}")
 
 
-def call_gemini_request(api_key: str, payload: dict) -> dict:
+def list_available_models(api_key: str) -> list[str]:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={urllib.parse.quote(api_key)}"
+    raw = http_get_text(url, timeout=20, accept="application/json")
+    data = json.loads(raw)
+    skip_words = (
+        "embedding",
+        "imagen",
+        "veo",
+        "tts",
+        "audio",
+        "live",
+        "aqa",
+        "learnlm",
+        "robotics",
+        "computer-use",
+        "banana",
+        "lyria",
+        "research",
+        "tuning",
+        "vision",
+        "gemma",
+        "image",
+    )
+    models = []
+    for m in data.get("models") or []:
+        if not isinstance(m, dict):
+            continue
+        methods = m.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        name = str(m.get("name", "")).strip()
+        if name.startswith("models/"):
+            name = name[len("models/") :]
+        low = name.lower()
+        if not low.startswith("gemini-"):
+            continue
+        if any(w in low for w in skip_words):
+            continue
+        if low.endswith("-exp"):
+            continue
+        models.append(name)
+    return models
+
+
+def build_model_candidates(api_key: str) -> list[str]:
+    try:
+        discovered = list_available_models(api_key)
+        print(f"[info] 사용 가능 모델 {len(discovered)}개: {', '.join(discovered[:15])}")
+    except Exception as exc:
+        print(f"[warn] 모델 목록 조회 실패: {exc}", file=sys.stderr)
+        return [DEFAULT_MODEL]
+
+    if not discovered:
+        return [DEFAULT_MODEL]
+
+    def sort_key(name: str):
+        low = name.lower()
+        tier = 0 if "flash-lite" in low else (1 if "flash" in low else 2)
+        ver_m = re.search(r"gemini-(\d+)(?:\.(\d+))?", low)
+        major = int(ver_m.group(1)) if ver_m else 0
+        minor = int(ver_m.group(2) or 0) if ver_m else 0
+        is_preview = 1 if ("preview" in low or "latest" in low) else 0
+        return (tier, -major, -minor, is_preview, low)
+
+    ordered = sorted(dict.fromkeys(discovered), key=sort_key)
+    candidates = []
+    if os.environ.get("GEMINI_MODEL", "").strip() or DEFAULT_MODEL in ordered:
+        candidates.append(DEFAULT_MODEL)
+    for name in ordered:
+        if name not in candidates:
+            candidates.append(name)
+    return candidates[:8]
+
+
+def call_gemini_request(api_key: str, model: str, payload: dict) -> dict:
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{urllib.parse.quote(DEFAULT_MODEL)}:generateContent?key={urllib.parse.quote(api_key)}"
+        f"{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
     )
     req = urllib.request.Request(
         url,
@@ -253,11 +537,30 @@ def call_gemini_request(api_key: str, payload: dict) -> dict:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Gemini API HTTP {exc.code}: {err_body[:800]}") from exc
+        raise GeminiApiError(exc.code, err_body) from exc
 
 
-def parse_with_source(api_key: str, source_name: str, source_title: str, source_text: str) -> dict:
+def shorten_error_body(body: str) -> str:
+    try:
+        obj = json.loads(body)
+        msg = obj.get("error", {}).get("message", "")
+        if msg:
+            return str(msg).replace("\n", " ")[:180]
+    except Exception:
+        pass
+    return re.sub(r"\s+", " ", body)[:180]
+
+
+def parse_with_source_fallback(
+    api_key: str,
+    models: list[str],
+    source_name: str,
+    source_title: str,
+    source_text: str,
+) -> tuple[dict, str]:
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     prompt = f"""
+오늘 날짜는 {today_str} 입니다.
 당신은 GTA 5 온라인 주간 업데이트 데이터를 한국어 대시보드용 JSON으로 정리하는 파서입니다.
 아래 원문에 실제로 적힌 내용만 정확히 추출하고, 원문에 없는 가격·할인율·아이템은 추측하지 마세요.
 
@@ -273,7 +576,7 @@ def parse_with_source(api_key: str, source_name: str, source_title: str, source_
 5. gunVan: 무기 밴 품목만 최대 6개까지만 포함.
 6. weeklyChallenge: 주간 도전 목표 1건(title, description, reward).
 
-반드시 아래 JSON 스키마만 출력하세요:
+설명 없이 반드시 아래 JSON 스키마만 출력하세요:
 {SCHEMA_TEXT}
 
 출처: {source_name}
@@ -282,22 +585,52 @@ def parse_with_source(api_key: str, source_name: str, source_title: str, source_
 {source_text}
 """.strip()
 
-    result = call_gemini_request(
-        api_key,
-        {
+    failures = []
+    for model in models:
+        payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
-        },
-    )
-    candidates = result.get("candidates", [])
-    if not candidates:
-        raise RuntimeError(f"Gemini 응답에 candidates가 없습니다: {str(result)[:500]}")
-    parts = candidates[0].get("content", {}).get("parts", [])
-    text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
-    return extract_json_object(text)
+            "generationConfig": {
+                "temperature": 0.1,
+                "responseMimeType": "application/json",
+            },
+        }
+        try:
+            try:
+                result = call_gemini_request(api_key, model, payload)
+            except GeminiApiError as exc:
+                low_body = exc.body.lower()
+                if exc.code == 400 and ("responsemimetype" in low_body or "json" in low_body):
+                    plain_payload = {
+                        "contents": payload["contents"],
+                        "generationConfig": {"temperature": 0.1},
+                    }
+                    result = call_gemini_request(api_key, model, plain_payload)
+                else:
+                    raise
+
+            candidates = result.get("candidates", [])
+            if not candidates:
+                failures.append(f"{model}: candidates 없음")
+                continue
+            parts = candidates[0].get("content", {}).get("parts", [])
+            text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
+            return extract_json_object(text), model
+        except GeminiApiError as exc:
+            short = shorten_error_body(exc.body)
+            print(f"[warn] {model} 실패 (HTTP {exc.code}): {short}", file=sys.stderr)
+            failures.append(f"{model}=HTTP {exc.code}({short[:80]})")
+            if exc.code in (401, 403):
+                raise RuntimeError(f"API 키 인증 오류 ({model} HTTP {exc.code}): {short}") from exc
+        except Exception as exc:
+            print(f"[warn] {model} 실패: {exc}", file=sys.stderr)
+            failures.append(f"{model}={str(exc)[:80]}")
+
+    raise RuntimeError("모든 모델 호출 실패 -> " + " | ".join(failures))
 
 
-def parse_with_gemini_search(api_key: str) -> tuple[dict, str, str]:
+def parse_with_gemini_search_fallback(
+    api_key: str, models: list[str]
+) -> tuple[dict, str, str, str]:
     today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     prompt = f"""
 오늘 날짜는 {today_str} 입니다.
@@ -316,32 +649,46 @@ def parse_with_gemini_search(api_key: str) -> tuple[dict, str, str]:
 {SCHEMA_TEXT}
 """.strip()
 
-    result = call_gemini_request(
-        api_key,
-        {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "tools": [{"google_search": {}}],
-            "generationConfig": {"temperature": 0.1},
-        },
-    )
-    candidates = result.get("candidates", [])
-    if not candidates:
-        raise RuntimeError(f"Gemini 검색 응답에 candidates가 없습니다: {str(result)[:500]}")
-    parts = candidates[0].get("content", {}).get("parts", [])
-    text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
+    failures = []
+    for model in models:
+        try:
+            result = call_gemini_request(
+                api_key,
+                model,
+                {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "tools": [{"google_search": {}}],
+                    "generationConfig": {"temperature": 0.1},
+                },
+            )
+            candidates = result.get("candidates", [])
+            if not candidates:
+                failures.append(f"{model}: candidates 없음")
+                continue
+            parts = candidates[0].get("content", {}).get("parts", [])
+            text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
 
-    source_name = "Gemini 웹 검색"
-    source_url = "https://www.rockstargames.com/newswire"
-    gm = candidates[0].get("groundingMetadata") or {}
-    for ch in gm.get("groundingChunks") or []:
-        web = ch.get("web") if isinstance(ch, dict) else None
-        if isinstance(web, dict) and str(web.get("uri", "")).startswith("http"):
-            source_url = str(web["uri"]).strip()
-            if web.get("title"):
-                source_name = f"웹 검색 · {str(web['title']).strip()[:30]}"
-            break
+            source_name = "Gemini 웹 검색"
+            source_url = "https://www.rockstargames.com/newswire"
+            gm = candidates[0].get("groundingMetadata") or {}
+            for ch in gm.get("groundingChunks") or []:
+                web = ch.get("web") if isinstance(ch, dict) else None
+                if isinstance(web, dict) and str(web.get("uri", "")).startswith("http"):
+                    source_url = str(web["uri"]).strip()
+                    if web.get("title"):
+                        source_name = f"웹 검색 · {str(web['title']).strip()[:30]}"
+                    break
+            return extract_json_object(text), source_name, source_url, model
+        except GeminiApiError as exc:
+            short = shorten_error_body(exc.body)
+            print(f"[warn] 웹 검색 {model} 실패 (HTTP {exc.code}): {short}", file=sys.stderr)
+            failures.append(f"{model}=HTTP {exc.code}({short[:80]})")
+            if exc.code in (401, 403):
+                raise RuntimeError(f"API 키 인증 오류 ({model} HTTP {exc.code}): {short}") from exc
+        except Exception as exc:
+            failures.append(f"{model}={str(exc)[:80]}")
 
-    return extract_json_object(text), source_name, source_url
+    raise RuntimeError("Gemini 웹 검색 실패 -> " + " | ".join(failures))
 
 
 def to_int(value) -> int:
@@ -505,19 +852,26 @@ def main() -> None:
 
     errors: list[str] = []
     source_name, source_title, source_url, source_text = collect_weekly_source(errors)
+    models = build_model_candidates(api_key)
 
     if source_text:
-        print(f"[info] Source: {source_name} | {source_title}")
-        parsed = parse_with_source(api_key, source_name or "직접 수집", source_title or "", source_text)
+        print(f"[info] 수집 성공: {source_name} | {source_title} ({len(source_text)}자)")
+        if errors:
+            print(f"[info] 건너뛴 경로: {' | '.join(errors[:5])}")
+        parsed, used_model = parse_with_source_fallback(
+            api_key, models, source_name or "직접 수집", source_title or "", source_text
+        )
+        print(f"[info] 파싱 성공 모델: {used_model}")
     else:
-        print("[warn] 직접 수집 실패 -> Gemini 웹 검색 모드로 전환합니다.", file=sys.stderr)
-        for err in errors:
-            print(f"[warn] {err}", file=sys.stderr)
+        print("[warn] 직접 수집 모두 실패 -> Gemini 웹 검색 모드로 전환합니다.", file=sys.stderr)
         try:
-            parsed, source_name, source_url = parse_with_gemini_search(api_key)
+            parsed, source_name, source_url, used_model = parse_with_gemini_search_fallback(
+                api_key, models
+            )
+            print(f"[info] 웹 검색 파싱 성공 모델: {used_model}")
         except Exception as exc:
-            detail = " | ".join(errors) if errors else "수집 내역 없음"
-            raise RuntimeError(f"직접 수집 실패({detail}) / Gemini 웹 검색 실패({exc})") from exc
+            detail = " | ".join(errors[:6]) if errors else "수집 내역 없음"
+            raise RuntimeError(f"직접 수집 실패({detail}) / {exc}") from exc
 
     normalized = normalize_data(parsed, source_name or "업데이트", source_url or "")
     total_items = (
@@ -526,6 +880,7 @@ def main() -> None:
         + len(normalized["propertyDiscounts"])
         + len(normalized["otherDiscounts"])
         + len(normalized["gunVan"])
+        + (1 if normalized["weeklyChallenge"]["title"] else 0)
     )
     if total_items == 0:
         raise RuntimeError("추출된 업데이트 항목이 없어 기존 weekly_data.json을 유지합니다.")
@@ -535,7 +890,7 @@ def main() -> None:
 
     print(
         f"[ok] Saved {OUTPUT_FILE} "
-        f"(source={normalized['source']}, "
+        f"(model={used_model}, source={normalized['source']}, "
         f"bonus={len(normalized['bonusPayouts'])}, "
         f"vehicles={len(normalized['vehicles'])}, "
         f"property={len(normalized['propertyDiscounts'])}, "
