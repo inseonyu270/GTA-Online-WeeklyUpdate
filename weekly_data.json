@@ -1,0 +1,75 @@
+{
+  "updatedAt": "2026-12-24T07:00:00Z",
+  "weekTitle": "초기 샘플 데이터 (Actions 실행 전)",
+  "period": "Run workflow 실행 시 최신 주간 일정으로 자동 교체",
+  "source": "샘플 미리보기",
+  "sourceUrl": "https://www.rockstargames.com/newswire",
+  "isSample": true,
+  "bonusPayouts": [
+    { "title": "예시: 보안 계약", "multiplier": "2X", "note": "GTA$ 및 RP" },
+    { "title": "예시: 전화 암살", "multiplier": "2X", "note": "GTA$ 및 RP" },
+    { "title": "예시: 대적 모드", "multiplier": "3X", "note": "GTA$ 및 RP" }
+  ],
+  "vehicles": [
+    {
+      "name": "예시: Pfister Growler",
+      "brand": "Pfister",
+      "category": "할인 차량 · 레전더리 모터스포츠",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 1627000,
+      "salePrice": 1138900,
+      "image": "",
+      "fallbacks": [],
+      "note": "샘플 항목입니다. 자동 실행 후 실제 차량과 사진으로 교체됩니다.",
+      "link": ""
+    },
+    {
+      "name": "예시: Karin Sultan RS",
+      "brand": "Karin",
+      "category": "포디움 · 카지노 럭키 휠",
+      "tag": "포디움",
+      "discountPercent": 100,
+      "originalPrice": 795000,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "샘플 항목입니다. 슬라이드/세로 전환과 라이트박스 확인용입니다.",
+      "link": ""
+    },
+    {
+      "name": "예시: Grotti Carbonizzare",
+      "brand": "Grotti",
+      "category": "할인 차량 · 시승 전시장",
+      "tag": "할인",
+      "discountPercent": 40,
+      "originalPrice": 195000,
+      "salePrice": 117000,
+      "image": "",
+      "fallbacks": [],
+      "note": "샘플 항목입니다.",
+      "link": ""
+    }
+  ],
+  "propertyDiscounts": [
+    { "name": "예시: 사무소 및 리노베이션", "discountPercent": 30, "note": "부동산 할인 샘플" },
+    { "name": "예시: 벙커 업그레이드", "discountPercent": 30, "note": "부동산 할인 샘플" }
+  ],
+  "otherDiscounts": [
+    { "name": "예시: HSW 업그레이드", "discountPercent": 40, "note": "기타 할인 샘플" },
+    { "name": "예시: 방탄 조끼 및 의상", "discountPercent": 25, "note": "기타 할인 샘플" }
+  ],
+  "gunVan": [
+    { "name": "예시 슬롯 1 (무기 밴)", "discountPercent": 10, "note": "자동 실행 시 최대 6개 표시" },
+    { "name": "예시 슬롯 2 (무기 밴)", "discountPercent": 20, "note": "자동 실행 시 최대 6개 표시" },
+    { "name": "예시 슬롯 3 (무기 밴)", "discountPercent": 10, "note": "자동 실행 시 최대 6개 표시" },
+    { "name": "예시 슬롯 4 (무기 밴)", "discountPercent": 15, "note": "자동 실행 시 최대 6개 표시" },
+    { "name": "예시 슬롯 5 (무기 밴)", "discountPercent": 10, "note": "자동 실행 시 최대 6개 표시" },
+    { "name": "예시 슬롯 6 (무기 밴)", "discountPercent": 20, "note": "자동 실행 시 최대 6개 표시" }
+  ],
+  "weeklyChallenge": {
+    "title": "예시: 주간 도전 목표",
+    "description": "GitHub Actions에서 Run workflow를 실행하면 실제 금주 주간 도전과 보상이 반영됩니다.",
+    "reward": "$100,000"
+  }
+}
