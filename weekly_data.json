@@ -1,75 +1,269 @@
 {
-  "updatedAt": "2026-12-24T07:00:00Z",
-  "weekTitle": "초기 샘플 데이터 (Actions 실행 전)",
-  "period": "Run workflow 실행 시 최신 주간 일정으로 자동 교체",
-  "source": "샘플 미리보기",
-  "sourceUrl": "https://www.rockstargames.com/newswire",
-  "isSample": true,
+  "updatedAt": "2026-12-24T09:08:55Z",
+  "weekTitle": "크리스마스 주간 이벤트 업데이트",
+  "period": "2026년 12월 24일 ~ 12월 30일",
+  "source": "Bing 뉴스",
+  "sourceUrl": "https://powerupgaming.co.uk/2026/12/23/gta-online-weekly-update-december-24-30/",
+  "isSample": false,
   "bonusPayouts": [
-    { "title": "예시: 보안 계약", "multiplier": "2X", "note": "GTA$ 및 RP" },
-    { "title": "예시: 전화 암살", "multiplier": "2X", "note": "GTA$ 및 RP" },
-    { "title": "예시: 대적 모드", "multiplier": "3X", "note": "GTA$ 및 RP" }
+    {
+      "title": "피자 배달",
+      "multiplier": "5X",
+      "note": "GTA$ 및 RP"
+    },
+    {
+      "title": "스노우볼 데스매치",
+      "multiplier": "3X",
+      "note": "GTA$ 및 RP"
+    },
+    {
+      "title": "홀리데이 적대 모드 (엔투라지 페스티브 리믹스, 비스트 vs 슬래셔)",
+      "multiplier": "2X",
+      "note": "GTA$ 및 RP"
+    },
+    {
+      "title": "커뮤니티 시리즈",
+      "multiplier": "2X",
+      "note": "GTA$ 및 RP"
+    },
+    {
+      "title": "코카인 판매 임무",
+      "multiplier": "2X",
+      "note": "GTA$ 및 RP"
+    },
+    {
+      "title": "스트리트 딜러",
+      "multiplier": "2X",
+      "note": "GTA$"
+    }
   ],
   "vehicles": [
     {
-      "name": "예시: Pfister Growler",
-      "brand": "Pfister",
-      "category": "할인 차량 · 레전더리 모터스포츠",
+      "name": "Maibatsu MonstroCiti",
+      "brand": "Maibatsu",
+      "category": "SUV",
+      "tag": "무료",
+      "discountPercent": 100,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/1/1c/MonstroCiti-GTAOe-front.png/revision/latest/scale-to-width-down/800?cb=20230613222526",
+      "fallbacks": [],
+      "note": "Southern Sanasas Super Autos에서 무료 청구",
+      "link": ""
+    },
+    {
+      "name": "Nagasaki Shinobi",
+      "brand": "Nagasaki",
+      "category": "오토바이",
+      "tag": "포디움",
+      "discountPercent": 0,
+      "originalPrice": 2480500,
+      "salePrice": 0,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/a/ad/Shinobi-GTAOe-front.png/revision/latest/scale-to-width-down/800?cb=20211223015841",
+      "fallbacks": [],
+      "note": "다이아몬드 카지노 럭키 휠 포디움 차량",
+      "link": ""
+    },
+    {
+      "name": "Übermacht SC1",
+      "brand": "Übermacht",
+      "category": "슈퍼카",
+      "tag": "수상 차량",
+      "discountPercent": 0,
+      "originalPrice": 950000,
+      "salePrice": 0,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/d/d4/SC1-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251002012331",
+      "fallbacks": [],
+      "note": "LS 자동차 모임 상품 차량 (3일 연속 상위 4위 이내 달성)",
+      "link": ""
+    },
+    {
+      "name": "Penaud La Coureuse",
+      "brand": "Penaud",
+      "category": "스포츠카",
+      "tag": "시승",
+      "discountPercent": 0,
+      "originalPrice": 1990000,
+      "salePrice": 0,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/a/a0/LaCoureuse-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251012114131",
+      "fallbacks": [],
+      "note": "하오의 프리미엄 시승 차량",
+      "link": ""
+    },
+    {
+      "name": "Annis Hardy",
+      "brand": "Annis",
+      "category": "스포츠카",
+      "tag": "시승",
+      "discountPercent": 0,
+      "originalPrice": 1380000,
+      "salePrice": 0,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/1/1b/Hardy-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20250619002546",
+      "fallbacks": [],
+      "note": "럭키 아토스 전시장",
+      "link": ""
+    },
+    {
+      "name": "Benefactor LRC GT",
+      "brand": "Benefactor",
+      "category": "스포츠카",
+      "tag": "시승",
+      "discountPercent": 0,
+      "originalPrice": 2650000,
+      "salePrice": 0,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/4/42/SchlagenGT-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20190107163325",
+      "fallbacks": [],
+      "note": "럭셔리 아토스 전시장",
+      "link": ""
+    },
+    {
+      "name": "BF Dune FAV",
+      "brand": "BF",
+      "category": "오프로드",
       "tag": "할인",
       "discountPercent": 30,
-      "originalPrice": 1627000,
-      "salePrice": 1138900,
-      "image": "",
+      "originalPrice": 1130500,
+      "salePrice": 791350,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/6/65/DuneFAV-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143657",
       "fallbacks": [],
-      "note": "샘플 항목입니다. 자동 실행 후 실제 차량과 사진으로 교체됩니다.",
+      "note": "시몬 전시장",
       "link": ""
     },
     {
-      "name": "예시: Karin Sultan RS",
-      "brand": "Karin",
-      "category": "포디움 · 카지노 럭키 휠",
-      "tag": "포디움",
-      "discountPercent": 100,
-      "originalPrice": 795000,
-      "salePrice": 0,
-      "image": "",
-      "fallbacks": [],
-      "note": "샘플 항목입니다. 슬라이드/세로 전환과 라이트박스 확인용입니다.",
-      "link": ""
-    },
-    {
-      "name": "예시: Grotti Carbonizzare",
-      "brand": "Grotti",
-      "category": "할인 차량 · 시승 전시장",
+      "name": "HVY Nightshark",
+      "brand": "HVY",
+      "category": "오프로드",
       "tag": "할인",
-      "discountPercent": 40,
-      "originalPrice": 195000,
-      "salePrice": 117000,
-      "image": "",
+      "discountPercent": 30,
+      "originalPrice": 1245000,
+      "salePrice": 871500,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/0/0c/Nightshark-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143609",
       "fallbacks": [],
-      "note": "샘플 항목입니다.",
+      "note": "시몬 전시장",
+      "link": ""
+    },
+    {
+      "name": "Maxwell Vagrant",
+      "brand": "Maxwell",
+      "category": "오프로드",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 1228400,
+      "salePrice": 859880,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/2/27/Vagrant-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20191213212807",
+      "fallbacks": [],
+      "note": "시몬 전시장",
+      "link": ""
+    },
+    {
+      "name": "Ocelot Ardent",
+      "brand": "Ocelot",
+      "category": "스포츠카",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 1150000,
+      "salePrice": 805000,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/8/80/Ardent-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20170614143447",
+      "fallbacks": [],
+      "note": "시몬 전시장",
+      "link": ""
+    },
+    {
+      "name": "Übermacht Revolter",
+      "brand": "Übermacht",
+      "category": "세단",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 1610000,
+      "salePrice": 1127000,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/e/e8/Revolter-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20171218203456",
+      "fallbacks": [],
+      "note": "시몬 전시장",
+      "link": ""
+    },
+    {
+      "name": "Pegassi Tempesta",
+      "brand": "Pegassi",
+      "category": "슈퍼카",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 1329000,
+      "salePrice": 930300,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/f/f1/Tempesta-GTAOee-FrontQuarter.png/revision/latest/scale-to-width-down/800?cb=20251002012902",
+      "fallbacks": [],
+      "note": "시승 트랙",
+      "link": ""
+    },
+    {
+      "name": "Pfister Neon",
+      "brand": "Pfister",
+      "category": "스포츠카",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 1500000,
+      "salePrice": 1050000,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/c/c0/Neon-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20171220191339",
+      "fallbacks": [],
+      "note": "시승 트랙",
+      "link": ""
+    },
+    {
+      "name": "Schyster Deviant",
+      "brand": "Schyster",
+      "category": "머슬카",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 512000,
+      "salePrice": 358400,
+      "image": "https://static.wikia.nocookie.net/gtawiki/images/0/01/Deviant-GTAO-front.png/revision/latest/scale-to-width-down/800?cb=20181214181627",
+      "fallbacks": [],
+      "note": "시승 트랙",
       "link": ""
     }
   ],
-  "propertyDiscounts": [
-    { "name": "예시: 사무소 및 리노베이션", "discountPercent": 30, "note": "부동산 할인 샘플" },
-    { "name": "예시: 벙커 업그레이드", "discountPercent": 30, "note": "부동산 할인 샘플" }
-  ],
+  "propertyDiscounts": [],
   "otherDiscounts": [
-    { "name": "예시: HSW 업그레이드", "discountPercent": 40, "note": "기타 할인 샘플" },
-    { "name": "예시: 방탄 조끼 및 의상", "discountPercent": 25, "note": "기타 할인 샘플" }
+    {
+      "name": "HSW 업그레이드",
+      "discountPercent": 40,
+      "note": "HSW Upgrades 40% 할인"
+    }
   ],
   "gunVan": [
-    { "name": "예시 슬롯 1 (무기 밴)", "discountPercent": 10, "note": "자동 실행 시 최대 6개 표시" },
-    { "name": "예시 슬롯 2 (무기 밴)", "discountPercent": 20, "note": "자동 실행 시 최대 6개 표시" },
-    { "name": "예시 슬롯 3 (무기 밴)", "discountPercent": 10, "note": "자동 실행 시 최대 6개 표시" },
-    { "name": "예시 슬롯 4 (무기 밴)", "discountPercent": 15, "note": "자동 실행 시 최대 6개 표시" },
-    { "name": "예시 슬롯 5 (무기 밴)", "discountPercent": 10, "note": "자동 실행 시 최대 6개 표시" },
-    { "name": "예시 슬롯 6 (무기 밴)", "discountPercent": 20, "note": "자동 실행 시 최대 6개 표시" }
+    {
+      "name": "Candy Cane",
+      "discountPercent": 100,
+      "note": "무료 근접 무기"
+    },
+    {
+      "name": "Snowball Launcher",
+      "discountPercent": 100,
+      "note": "무료 발사체 무기"
+    },
+    {
+      "name": "Firework Launcher",
+      "discountPercent": 100,
+      "note": "무료 중화기"
+    },
+    {
+      "name": "Widowmaker",
+      "discountPercent": 50,
+      "note": "GTA+ 멤버 무료"
+    },
+    {
+      "name": "Railgun",
+      "discountPercent": 10,
+      "note": "GTA+ 멤버 무료"
+    },
+    {
+      "name": "Up-n-Atomizer",
+      "discountPercent": 10,
+      "note": "GTA+ 멤버 무료"
+    }
   ],
   "weeklyChallenge": {
-    "title": "예시: 주간 도전 목표",
-    "description": "GitHub Actions에서 Run workflow를 실행하면 실제 금주 주간 도전과 보상이 반영됩니다.",
-    "reward": "$100,000"
+    "title": "스노우볼 데스매치 5회 승리",
+    "description": "스노우볼 데스매치를 5회 승리하세요.",
+    "reward": "GTA$200,000"
   }
 }
