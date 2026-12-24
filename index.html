@@ -1,1580 +1,3731 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0b0e" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GTA 주간업데이트" />
-  <title>GTA 온라인 주간 업데이트</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GTA 주간">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" id="ios-app-icon" href="">
+  <link rel="manifest" id="pwa-manifest" href="">
+  <title>GTA 5 온라인 주간 업데이트</title>
   <style>
+    /* ============================================================
+       1. DESIGN TOKENS & BASE RESET
+       ============================================================ */
     :root {
-      --bg: #0a0b0e;
-      --bg-elev: #111318;
-      --card: #151821;
-      --card-hover: #1b1f2b;
-      --border: #252936;
-      --border-soft: #1d212c;
-      --text: #eef0f6;
-      --muted: #98a0b3;
-      --dim: #6f778a;
-      --accent: #34d399;
-      --accent-soft: rgba(52, 211, 153, 0.14);
-      --gold: #f5b942;
-      --gold-soft: rgba(245, 185, 66, 0.14);
-      --blue: #60a5fa;
-      --blue-soft: rgba(96, 165, 250, 0.14);
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.14);
-      --purple: #a78bfa;
-      --purple-soft: rgba(167, 139, 250, 0.14);
-      --radius: 16px;
-      --radius-sm: 11px;
-      --sidebar-w: 248px;
-      --dock-h: 66px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --bg: #09090B;
+      --surface: #111114;
+      --surface-elevated: #17171B;
+      --surface-hover: #1C1C21;
+      --border: #222226;
+      --border-strong: #2F2F36;
+
+      --text: #F4F4F5;
+      --text-secondary: #B4B4BC;
+      --text-muted: #7C7C86;
+
+      --emerald: #34D399;
+      --emerald-tint: rgba(52, 211, 153, 0.13);
+      --emerald-border: rgba(52, 211, 153, 0.30);
+
+      --sky: #38BDF8;
+      --sky-tint: rgba(56, 189, 248, 0.12);
+      --sky-border: rgba(56, 189, 248, 0.28);
+
+      --indigo: #818CF8;
+      --indigo-tint: rgba(129, 140, 248, 0.14);
+      --indigo-border: rgba(129, 140, 248, 0.34);
+
+      --rose: #FB7185;
+      --rose-tint: rgba(251, 113, 133, 0.14);
+      --rose-border: rgba(251, 113, 133, 0.34);
+
+      --purple: #C084FC;
+      --purple-tint: rgba(192, 132, 252, 0.13);
+      --purple-border: rgba(192, 132, 252, 0.30);
+
+      --amber: #FBBF24;
+      --amber-tint: rgba(251, 191, 36, 0.13);
+      --amber-border: rgba(251, 191, 36, 0.30);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --sidebar-w: 244px;
+      --mobile-max: 430px;
+      --active-accent: #34D399;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     html {
       scroll-behavior: smooth;
       background: var(--bg);
       color: var(--text);
-      -webkit-text-size-adjust: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
+
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      background: radial-gradient(circle at top right, #131b26 0%, var(--bg) 42%);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      overflow-x: clip;
       min-height: 100vh;
     }
 
     button, input {
-      font: inherit;
+      font-family: inherit;
       color: inherit;
+      background: none;
+      border: none;
+      outline: none;
     }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
     a {
-      color: var(--blue);
+      color: inherit;
       text-decoration: none;
     }
-    a:hover { text-decoration: underline; }
 
-    /* 레이아웃 */
-    .app {
-      display: grid;
-      grid-template-columns: 1fr;
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes mediaShimmer {
+      0% { background-position: -180% 0; }
+      100% { background-position: 180% 0; }
+    }
+
+    /* ============================================================
+       2. APP SHELL & PC SIDEBAR
+       ============================================================ */
+    .app-shell {
       min-height: 100vh;
+      width: 100%;
     }
 
     .sidebar {
-      display: none;
-    }
-
-    .main {
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 16px 16px calc(var(--dock-h) + env(safe-area-inset-bottom) + 28px);
-      min-width: 0;
-    }
-
-    /* 모바일 상단 바 */
-    .mobile-topbar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: rgba(12, 12, 15, 0.96);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
       z-index: 40;
+      overflow-y: auto;
+    }
+
+    .brand-block {
       display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .live-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-      background: rgba(10, 11, 14, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-soft);
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: -0.02em;
-      color: #062116;
-      background: linear-gradient(135deg, #34d399, #60a5fa);
-      flex-shrink: 0;
-    }
+
     .brand-title {
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      flex-shrink: 0;
+      line-height: 1.3;
     }
-    .icon-btn:hover { background: var(--card-hover); border-color: #363c4f; }
-    .icon-btn:active { transform: translateY(1px); }
-    .icon-btn.round { width: 36px; padding: 0; }
-    .icon-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-    .spinning svg { animation: spin 0.8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* 히어로 카드 */
-    .hero {
-      background: linear-gradient(145deg, #171c28 0%, #11141c 100%);
+    .brand-period {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* View Mode Switcher (자동 | PC | 모바일) */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
     }
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(20px, 3vw, 28px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-    }
-    .hero-period {
-      margin-top: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .hero-summary {
-      margin: 12px 0 0;
-      font-size: 14px;
-      color: #c8d0e0;
-    }
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
+
+    .mode-btn {
+      padding: 6px 8px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--muted);
-    }
-    .pill.live { color: var(--accent); border-color: rgba(52, 211, 153, 0.3); background: var(--accent-soft); }
-    .pill.cache { color: var(--gold); border-color: rgba(245, 185, 66, 0.3); background: var(--gold-soft); }
-    .pill.err { color: var(--rose); border-color: rgba(251, 113, 133, 0.3); background: var(--rose-soft); }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .stat-box {
-      background: rgba(10, 11, 14, 0.45);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px;
-      min-width: 0;
-    }
-    .stat-label {
-      font-size: 11px;
-      color: var(--dim);
-      margin-bottom: 4px;
-    }
-    .stat-value {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
     }
 
-    /* 검색 / 제어 바 */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 20px;
+    .mode-btn:hover {
+      color: var(--text-secondary);
     }
-    .search-wrap {
+
+    .mode-btn.is-active {
+      background: #27272D;
+      color: var(--text);
+    }
+
+    /* Search Input */
+    .search-box {
       position: relative;
-      flex: 1 1 220px;
-      min-width: 0;
-    }
-    .search-wrap svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      color: var(--dim);
-      pointer-events: none;
-    }
-    .search-input {
-      width: 100%;
-      height: 40px;
-      padding: 0 36px 0 38px;
-      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--bg-elev);
-      font-size: 14px;
-      outline: none;
+      border-radius: 10px;
       transition: border-color 0.15s ease;
     }
-    .search-input:focus { border-color: var(--accent); }
-    .search-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: 0;
-      background: transparent;
-      color: var(--dim);
-      cursor: pointer;
-      padding: 4px 6px;
-      font-size: 16px;
-      display: none;
-    }
-    .search-clear.show { display: block; }
 
-    /* 섹션 */
-    section.block {
-      margin-bottom: 28px;
-      scroll-margin-top: 74px;
-    }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .section-count {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 999px;
+    .search-box:focus-within {
+      border-color: var(--border-strong);
     }
 
-    /* 캐러셀 (16:9) */
-    .carousel {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--card);
-      margin-bottom: 14px;
-    }
-    .carousel-track {
-      display: flex;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-      touch-action: pan-y;
-    }
-    .slide {
-      flex: 0 0 100%;
-      min-width: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-    .slide-media {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, #1b2230 0%, #0f131b 100%);
-      overflow: hidden;
-    }
-    .slide-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .media-fallback {
+    .search-icon {
       position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-      background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, 0.14), transparent 55%),
-                  linear-gradient(145deg, #171c27, #0d1016);
-    }
-    .media-fallback .fb-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    .media-fallback .fb-name {
-      font-size: clamp(18px, 3vw, 24px);
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-    .media-overlay {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
       pointer-events: none;
     }
-    .slide-body {
-      padding: 16px 18px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      border-top: 1px solid var(--border-soft);
-    }
-    .slide-info { min-width: 0; flex: 1 1 200px; }
-    .slide-brand { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .slide-name { margin: 2px 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .slide-note { font-size: 13px; color: #b9c1d4; }
-    .slide-price { text-align: right; }
-    .price-orig { font-size: 12px; color: var(--dim); text-decoration: line-through; }
-    .price-main { font-size: 18px; font-weight: 800; color: var(--accent); }
 
-    .carousel-nav {
-      position: absolute;
-      top: 28%;
-      transform: translateY(-50%);
-      width: 38px;
+    .search-input {
+      width: 100%;
       height: 38px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(10, 11, 14, 0.68);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      z-index: 4;
-      font-size: 20px;
+      padding: 0 32px 0 34px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 15px;
       line-height: 1;
     }
-    .carousel-nav:hover { background: rgba(10, 11, 14, 0.9); }
-    .carousel-nav.prev { left: 10px; }
-    .carousel-nav.next { right: 10px; }
-    .carousel-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 18px 14px;
-      gap: 10px;
-    }
-    .dots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      border: 0;
-      padding: 0;
-      background: #353b4d;
-      cursor: pointer;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-    .dot.active { width: 22px; background: var(--accent); }
-    .carousel-counter { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    /* 카드 그리드 */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .card:hover { background: var(--card-hover); border-color: #32384b; }
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      word-break: keep-all;
-    }
-    .card-desc {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      word-break: keep-all;
-    }
-    .card-meta {
-      margin-top: auto;
-      padding-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--dim);
+    .search-clear:hover {
+      background: var(--surface-hover);
+      color: var(--text);
     }
 
-    /* 차량 리스트 카드 */
-    .v-card {
-      padding: 0;
-      overflow: hidden;
+    .search-clear.is-visible {
+      display: inline-flex;
     }
-    .v-thumb {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #10131b;
-      overflow: hidden;
-    }
-    .v-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .v-thumb .media-fallback .fb-name { font-size: 15px; }
-    .v-body {
-      padding: 13px 14px 14px;
+
+    /* Sidebar Navigation */
+    .sidebar-nav {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       flex: 1;
     }
 
-    /* 배지 */
-    .tag {
-      display: inline-flex;
+    .nav-link {
+      position: relative;
+      display: flex;
       align-items: center;
-      padding: 3px 8px;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.01em;
+      justify-content: space-between;
+      padding: 9px 11px 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 99px;
+      background: transparent;
+      transition: background 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nav-link.is-active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav-link-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .nav-label {
       white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .tag.green { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(52, 211, 153, 0.28); }
-    .tag.gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.28); }
-    .tag.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.28); }
-    .tag.rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.28); }
-    .tag.purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.28); }
-    .tag.dark { background: rgba(10, 11, 14, 0.78); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(6px); }
-
-    /* 접이식 카테고리 */
-    details.acc {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 10px;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
-    details.acc > summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 16px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: 700;
-      user-select: none;
-    }
-    details.acc > summary::-webkit-details-marker { display: none; }
-    details.acc > summary:hover { background: var(--card-hover); }
-    .acc-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .acc-chev {
-      width: 18px;
-      height: 18px;
-      color: var(--dim);
-      transition: transform 0.2s ease;
+
+    .nav-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
       flex-shrink: 0;
     }
-    details.acc[open] .acc-chev { transform: rotate(180deg); }
-    .acc-list {
-      border-top: 1px solid var(--border-soft);
-      padding: 4px 16px 10px;
+
+    .nav-link[data-target="sec-bonus"].is-active { background: var(--emerald-tint); }
+    .nav-link[data-target="sec-bonus"].is-active::before { background: var(--emerald); }
+    .nav-link[data-target="sec-bonus"].is-active svg,
+    .nav-link[data-target="sec-bonus"].is-active .nav-count { color: var(--emerald); }
+
+    .nav-link[data-target="sec-vehicle"].is-active { background: var(--sky-tint); }
+    .nav-link[data-target="sec-vehicle"].is-active::before { background: var(--sky); }
+    .nav-link[data-target="sec-vehicle"].is-active svg,
+    .nav-link[data-target="sec-vehicle"].is-active .nav-count { color: var(--sky); }
+
+    .nav-link[data-target="sec-property"].is-active { background: var(--indigo-tint); }
+    .nav-link[data-target="sec-property"].is-active::before { background: var(--indigo); }
+    .nav-link[data-target="sec-property"].is-active svg,
+    .nav-link[data-target="sec-property"].is-active .nav-count { color: var(--indigo); }
+
+    .nav-link[data-target="sec-other-discount"].is-active { background: var(--rose-tint); }
+    .nav-link[data-target="sec-other-discount"].is-active::before { background: var(--rose); }
+    .nav-link[data-target="sec-other-discount"].is-active svg,
+    .nav-link[data-target="sec-other-discount"].is-active .nav-count { color: var(--rose); }
+
+    .nav-link[data-target="sec-gunvan"].is-active { background: var(--purple-tint); }
+    .nav-link[data-target="sec-gunvan"].is-active::before { background: var(--purple); }
+    .nav-link[data-target="sec-gunvan"].is-active svg,
+    .nav-link[data-target="sec-gunvan"].is-active .nav-count { color: var(--purple); }
+
+    .nav-link[data-target="sec-challenge"].is-active { background: var(--amber-tint); }
+    .nav-link[data-target="sec-challenge"].is-active::before { background: var(--amber); }
+    .nav-link[data-target="sec-challenge"].is-active svg,
+    .nav-link[data-target="sec-challenge"].is-active .nav-count { color: var(--amber); }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
-    .acc-row {
+
+    .sidebar-action-btn {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border-soft);
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .acc-row:last-child { border-bottom: 0; }
-    .acc-row-main { min-width: 0; }
-    .acc-row-title { font-size: 14px; font-weight: 600; word-break: keep-all; }
-    .acc-row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
-    .acc-row-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 
-    /* 상태 박스 */
-    .state-box {
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 28px 20px;
+    .sidebar-action-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .sidebar-action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .updated-meta {
       text-align: center;
-      color: var(--muted);
-      font-size: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
     }
-    .state-box strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
-    .skeleton {
-      height: 110px;
-      border-radius: var(--radius);
-      background: linear-gradient(90deg, #141720 25%, #1e2330 50%, #141720 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-    }
-    @keyframes shimmer { to { background-position: -200% 0; } }
 
-    .footer-note {
-      margin-top: 26px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: rgba(255, 255, 255, 0.02);
-      font-size: 12px;
-      color: var(--dim);
+    /* ============================================================
+       3. MOBILE HEADER & FLOATING DOCK (iPhone Safe-Area Ready)
+       ============================================================ */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px));
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-header-top {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    /* 모바일 하단 도크 탭 */
-    .dock {
-      position: fixed;
+    .mobile-title-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mobile-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mobile-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-period {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .mobile-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .mobile-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-controls-row .mode-switcher {
+      flex: 1;
+    }
+
+    .mobile-controls-row .mode-btn {
+      padding: 6px 6px;
+      font-size: 11.5px;
+    }
+
+    .collapse-all-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .collapse-all-btn:active {
+      transform: scale(0.97);
+    }
+
+    .scroll-progress-track {
+      position: absolute;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .scroll-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--active-accent);
+      transition: background-color 0.2s ease;
+    }
+
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 50;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      height: calc(var(--dock-h) + env(safe-area-inset-bottom));
-      padding: 6px 6px calc(env(safe-area-inset-bottom) + 6px);
-      background: rgba(12, 14, 19, 0.92);
+      width: min(calc(100% - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 416px);
+      gap: 2px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
     }
-    .nav-item {
+
+    .dock-btn {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .dock-btn[data-target="sec-bonus"].is-active { background: var(--emerald-tint); color: var(--emerald); }
+    .dock-btn[data-target="sec-vehicle"].is-active { background: var(--sky-tint); color: var(--sky); }
+    .dock-btn[data-target="sec-property"].is-active { background: var(--indigo-tint); color: var(--indigo); }
+    .dock-btn[data-target="sec-other-discount"].is-active { background: var(--rose-tint); color: var(--rose); }
+    .dock-btn[data-target="sec-gunvan"].is-active { background: var(--purple-tint); color: var(--purple); }
+    .dock-btn[data-target="sec-challenge"].is-active { background: var(--amber-tint); color: var(--amber); }
+
+    /* ============================================================
+       4. MAIN CONTENT & SECTION HEADERS
+       ============================================================ */
+    .main-wrap {
+      margin-left: var(--sidebar-w);
+      padding: 28px 32px max(55vh, 420px);
+      max-width: 1280px;
+      min-width: 0;
+    }
+
+    .page-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-intro-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .page-intro-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .empty-search-state {
+      display: none;
+      margin: 24px 0;
+      padding: 36px 20px;
+      text-align: center;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .empty-search-state.is-visible {
+      display: block;
+    }
+
+    .empty-search-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .empty-search-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .update-section {
+      margin-bottom: 34px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-header-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      padding: 4px 2px;
       border-radius: 10px;
-      color: var(--dim);
+      pointer-events: none;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .section-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .section-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .section-chevron {
+      display: none;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .update-section.is-collapsed .section-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .update-section.is-collapsed .section-body {
+      display: none;
+    }
+
+    #sec-bonus .section-bar { background: var(--emerald); }
+    #sec-bonus .section-count-pill { background: var(--emerald-tint); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+    #sec-vehicle .section-bar { background: var(--sky); }
+    #sec-vehicle .section-count-pill { background: var(--sky-tint); color: var(--sky); border: 1px solid var(--sky-border); }
+
+    #sec-property .section-bar { background: var(--indigo); }
+    #sec-property .section-count-pill { background: var(--indigo-tint); color: var(--indigo); border: 1px solid var(--indigo-border); }
+
+    #sec-other-discount .section-bar { background: var(--rose); }
+    #sec-other-discount .section-count-pill { background: var(--rose-tint); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    #sec-gunvan .section-bar { background: var(--purple); }
+    #sec-gunvan .section-count-pill { background: var(--purple-tint); color: var(--purple); border: 1px solid var(--purple-border); }
+
+    #sec-challenge .section-bar { background: var(--amber); }
+    #sec-challenge .section-count-pill { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+
+    .section-no-match {
+      display: none;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .section-no-match.is-visible {
+      display: block;
+    }
+
+    /* ============================================================
+       5. SECTION 1: 배수 보상 (EMERALD, COMPACT)
+       ============================================================ */
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .bonus-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .bonus-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
+      flex-shrink: 0;
+    }
+
+    .bonus-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .bonus-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .bonus-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* ============================================================
+       6. SECTION 2: 차량 (SKY, 16:9 SHOWROOM PHOTO CARDS)
+       ============================================================ */
+    .vehicle-layout-toggle {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sky);
+      background: var(--sky-tint);
+      border: 1px solid var(--sky-border);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .vehicle-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-width: 0;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .vehicle-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .vehicle-card:active {
+      transform: scale(0.992);
+    }
+
+    /* Strict 16:9 showroom box with dark radial spotlight */
+    .vehicle-media {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: radial-gradient(ellipse 84% 70% at 50% 62%, #232836 0%, #13161E 60%, #0B0C10 100%);
+      overflow: hidden;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Subtle shimmer skeleton while external image loads */
+    .vehicle-media::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, 0.05) 50%, transparent 75%);
+      background-size: 200% 100%;
+      animation: mediaShimmer 1.5s linear infinite;
+      pointer-events: none;
+    }
+
+    .vehicle-media.is-ready::before,
+    .vehicle-media.is-img-failed::before {
+      display: none;
+    }
+
+    /* Floor reflection highlight for cutout vehicle renders */
+    .vehicle-media::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 8%;
+      height: 16%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.09) 0%, rgba(0, 0, 0, 0) 72%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .vehicle-media.is-cover-mode::after,
+    .vehicle-media.is-img-failed::after {
+      display: none;
+    }
+
+    .vehicle-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 14px 14px 10px;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.58));
+      opacity: 0;
+      z-index: 2;
+      transition: transform 0.25s ease, opacity 0.22s ease;
+    }
+
+    .vehicle-media img.is-loaded {
+      opacity: 1;
+    }
+
+    .vehicle-media img[data-fit="cover"] {
+      object-fit: cover;
+      padding: 0;
+      filter: none;
+    }
+
+    .vehicle-card:hover .vehicle-media img.is-loaded {
+      transform: scale(1.045);
+    }
+
+    .vehicle-card:hover .vehicle-media img[data-fit="cover"].is-loaded {
+      transform: scale(1.03);
+    }
+
+    .vehicle-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 36%, rgba(0, 0, 0, 0.34) 100%);
+      pointer-events: none;
+    }
+
+    .vehicle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .vehicle-media .vehicle-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+    }
+
+    .vehicle-badge.is-podium,
+    .vehicle-badge.is-prize {
+      background: rgba(14, 116, 144, 0.88);
+      color: #E0F2FE;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+    }
+
+    .vehicle-badge.is-free {
+      background: rgba(16, 185, 129, 0.88);
+      color: #ECFDF5;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+
+    .vehicle-badge.is-sale {
+      background: rgba(190, 18, 60, 0.88);
+      color: #FFE4E6;
+      border: 1px solid rgba(251, 113, 133, 0.52);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 4;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 9, 11, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      pointer-events: none;
+    }
+
+    .zoom-hint svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Honest fallback panel shown only if ALL external CDNs fail */
+    .vehicle-img-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      padding: 16px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, #1A1E28 0%, #0D0E12 100%);
+    }
+
+    .vehicle-media.is-img-failed {
+      cursor: default;
+    }
+
+    .vehicle-media.is-img-failed img,
+    .vehicle-media.is-img-failed .zoom-hint {
+      display: none;
+    }
+
+    .vehicle-media.is-img-failed .vehicle-img-fallback {
+      display: flex;
+    }
+
+    .fallback-model {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fallback-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .fallback-link {
+      margin-top: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      text-decoration: none;
-      transition: color 0.15s ease, background 0.15s ease;
-    }
-    .nav-item:hover { text-decoration: none; color: var(--text); }
-    .nav-item svg { width: 19px; height: 19px; }
-    .nav-item.active {
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--sky);
+      background: var(--sky-tint);
+      border: 1px solid var(--sky-border);
+      transition: background 0.15s ease;
     }
 
-    /* 태블릿/모바일 조정 */
-    @media (max-width: 600px) {
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .hero { padding: 16px; }
-      .carousel-nav { top: 24%; width: 34px; height: 34px; }
-      .slide-body { padding: 14px; }
-      .slide-price { text-align: left; }
+    .fallback-link:hover {
+      background: rgba(56, 189, 248, 0.22);
     }
 
-    /* PC 사이드바 전환 */
-    @media (min-width: 960px) {
-      .app {
-        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    .vehicle-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vehicle-head {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vehicle-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .vehicle-subname {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .vehicle-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .vehicle-meta-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .vehicle-meta-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .vehicle-meta-value {
+      color: var(--text-secondary);
+      min-width: 0;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .price-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .price-orig {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-size: 12px;
+    }
+
+    .price-arrow {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .price-sale {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .price-sale.is-free {
+      color: var(--emerald);
+    }
+
+    .price-sale.is-sale {
+      color: var(--rose);
+    }
+
+    .price-sale.is-prize {
+      color: var(--sky);
+    }
+
+    .discount-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .discount-chip.is-free {
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .discount-chip.is-sale {
+      color: var(--rose);
+      background: var(--rose-tint);
+      border: 1px solid var(--rose-border);
+    }
+
+    .carousel-footer {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 0 2px;
+    }
+
+    .carousel-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .carousel-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .carousel-dot.is-active {
+      width: 18px;
+      background: var(--sky);
+    }
+
+    .carousel-counter {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       7. SECTION 3 & 4: 부동산 할인 (INDIGO) & 기타 할인 (ROSE)
+       ============================================================ */
+    .grouped-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .other-discount-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-top: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .other-discount-row:first-child {
+      border-top: none;
+    }
+
+    .other-discount-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rose);
+      background: var(--rose-tint);
+      border: 1px solid var(--rose-border);
+      flex-shrink: 0;
+    }
+
+    #sec-property .other-discount-badge:not(.is-unconfirmed) {
+      background: var(--indigo-tint);
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+
+    .other-discount-badge.is-unconfirmed {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+    }
+
+    .other-discount-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .other-discount-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .other-discount-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .other-discount-price {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .other-discount-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ============================================================
+       8. SECTION 5: 무기 밴 (PURPLE)
+       ============================================================ */
+    .gunvan-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border-top: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .gunvan-row:first-child {
+      border-top: none;
+    }
+
+    .gunvan-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .gunvan-badge.is-free {
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .gunvan-badge.is-sale {
+      color: var(--purple);
+      background: var(--purple-tint);
+      border: 1px solid var(--purple-border);
+    }
+
+    .gunvan-badge.is-plus {
+      color: var(--amber);
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+    }
+
+    .gunvan-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gunvan-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gunvan-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .gunvan-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       9. SECTION 6: 주간 도전 (AMBER)
+       ============================================================ */
+    .challenge-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px;
+      min-width: 0;
+    }
+
+    .challenge-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+      flex-shrink: 0;
+    }
+
+    .challenge-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .challenge-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .challenge-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ============================================================
+       10. LIGHTBOX, TOAST & SCROLL TO TOP
+       ============================================================ */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-dialog {
+      width: min(100%, 660px);
+      max-height: calc(100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox-media {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: radial-gradient(ellipse 84% 70% at 50% 62%, #242A38 0%, #13161E 62%, #0B0C10 100%);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lightbox-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 18px 20px 14px;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.65));
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .lightbox-media img.is-loaded {
+      opacity: 1;
+    }
+
+    .lightbox-media img[data-fit="cover"] {
+      object-fit: cover;
+      padding: 0;
+      filter: none;
+    }
+
+    .lightbox-media.is-img-failed img {
+      display: none;
+    }
+
+    .lightbox-media.is-img-failed .vehicle-img-fallback {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 9, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .lightbox-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lightbox-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lightbox-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .lightbox-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .lightbox-subname {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .lightbox-ref-link {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sky);
+      white-space: nowrap;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--sky-tint);
+      border: 1px solid var(--sky-border);
+      flex-shrink: 0;
+    }
+
+    .lightbox-ref-link:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .lightbox-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lightbox-nav-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .lightbox-nav-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .lightbox-counter {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .scroll-top-btn {
+      display: none;
+      position: fixed;
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      z-index: 48;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: rgba(24, 24, 28, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .scroll-top-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .scroll-top-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      z-index: 90;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(28, 28, 34, 0.96);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Mid-width PC responsive grid adjustment */
+    @media (max-width: 1180px) {
+      body:not(.mode-mobile) .vehicle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .mobile-topbar, .dock { display: none; }
-      .sidebar {
+    }
+
+    /* ============================================================
+       11. FORCED MOBILE MODE (body.mode-mobile)
+       ============================================================ */
+    body.mode-mobile {
+      background: #050507;
+    }
+
+    body.mode-mobile .app-shell {
+      max-width: var(--mobile-max);
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      min-height: 100vh;
+    }
+
+    body.mode-mobile .sidebar {
+      display: none;
+    }
+
+    body.mode-mobile .mobile-header {
+      display: flex;
+    }
+
+    body.mode-mobile .mobile-dock {
+      display: flex;
+    }
+
+    body.mode-mobile .page-intro {
+      display: none;
+    }
+
+    body.mode-mobile .main-wrap {
+      margin-left: 0;
+      padding: 14px calc(14px + env(safe-area-inset-right, 0px)) max(55vh, 420px) calc(14px + env(safe-area-inset-left, 0px));
+    }
+
+    body.mode-mobile .update-section {
+      margin-bottom: 18px;
+      scroll-margin-top: calc(158px + env(safe-area-inset-top, 0px));
+    }
+
+    body.mode-mobile .section-header-btn {
+      pointer-events: auto;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    body.mode-mobile #sec-bonus .section-header-btn { background: var(--emerald-tint); border-color: var(--emerald-border); }
+    body.mode-mobile #sec-vehicle .section-header-btn { background: var(--sky-tint); border-color: var(--sky-border); }
+    body.mode-mobile #sec-property .section-header-btn { background: var(--indigo-tint); border-color: var(--indigo-border); }
+    body.mode-mobile #sec-other-discount .section-header-btn { background: var(--rose-tint); border-color: var(--rose-border); }
+    body.mode-mobile #sec-gunvan .section-header-btn { background: var(--purple-tint); border-color: var(--purple-border); }
+    body.mode-mobile #sec-challenge .section-header-btn { background: var(--amber-tint); border-color: var(--amber-border); }
+
+    body.mode-mobile .section-title {
+      font-size: 14.5px;
+    }
+
+    body.mode-mobile .section-chevron {
+      display: block;
+    }
+
+    /* Mobile compact 배수 보상 */
+    body.mode-mobile #sec-bonus .section-header-btn {
+      padding: 8px 11px;
+    }
+
+    body.mode-mobile #sec-bonus .section-title {
+      font-size: 13.5px;
+    }
+
+    body.mode-mobile .bonus-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    body.mode-mobile .bonus-row {
+      border: none;
+      border-radius: 0;
+      border-top: 1px solid var(--border);
+      padding: 9px 12px;
+      gap: 9px;
+      background: transparent;
+    }
+
+    body.mode-mobile .bonus-row:first-child {
+      border-top: none;
+    }
+
+    body.mode-mobile .bonus-badge {
+      min-width: 44px;
+      padding: 3px 6px;
+      font-size: 10.5px;
+    }
+
+    body.mode-mobile .bonus-title {
+      font-size: 13px;
+    }
+
+    body.mode-mobile .bonus-desc {
+      font-size: 11.5px;
+    }
+
+    /* Mobile vehicle carousel & vertical view */
+    body.mode-mobile .vehicle-layout-toggle {
+      display: inline-flex;
+    }
+
+    body.mode-mobile .vehicle-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    body.mode-mobile .vehicle-grid.is-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 10px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    body.mode-mobile .vehicle-grid.is-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    body.mode-mobile .vehicle-grid.is-carousel .vehicle-card {
+      flex: 0 0 88%;
+      scroll-snap-align: center;
+    }
+
+    body.mode-mobile .vehicle-grid.is-carousel + .carousel-footer {
+      display: flex;
+    }
+
+    body.mode-mobile .other-discount-row,
+    body.mode-mobile .gunvan-row {
+      padding: 11px 12px;
+      gap: 10px;
+    }
+
+    body.mode-mobile .scroll-top-btn {
+      right: max(14px, calc(50% - 201px));
+    }
+
+    /* ============================================================
+       12. AUTO MOBILE BREAKPOINT (<= 820px)
+       ============================================================ */
+    @media (max-width: 820px) {
+      body.mode-auto .sidebar {
+        display: none;
+      }
+
+      body.mode-auto .mobile-header {
         display: flex;
-        flex-direction: column;
-        position: sticky;
-        top: 0;
-        height: 100vh;
-        padding: 20px 14px;
-        background: rgba(12, 14, 19, 0.9);
-        border-right: 1px solid var(--border-soft);
       }
-      .sidebar .brand {
-        padding: 6px 8px 18px;
-        border-bottom: 1px solid var(--border-soft);
-        margin-bottom: 14px;
-      }
-      .side-nav {
+
+      body.mode-auto .mobile-dock {
         display: flex;
-        flex-direction: column;
-        gap: 4px;
-        flex: 1;
       }
-      .side-nav .nav-item {
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 10px;
+
+      body.mode-auto .page-intro {
+        display: none;
+      }
+
+      body.mode-auto .main-wrap {
+        margin-left: 0;
+        padding: 14px calc(14px + env(safe-area-inset-right, 0px)) max(55vh, 420px) calc(14px + env(safe-area-inset-left, 0px));
+      }
+
+      body.mode-auto .update-section {
+        margin-bottom: 18px;
+        scroll-margin-top: calc(158px + env(safe-area-inset-top, 0px));
+      }
+
+      body.mode-auto .section-header-btn {
+        pointer-events: auto;
         padding: 10px 12px;
-        font-size: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
       }
-      .side-foot {
-        border-top: 1px solid var(--border-soft);
-        padding-top: 12px;
+
+      body.mode-auto #sec-bonus .section-header-btn { background: var(--emerald-tint); border-color: var(--emerald-border); }
+      body.mode-auto #sec-vehicle .section-header-btn { background: var(--sky-tint); border-color: var(--sky-border); }
+      body.mode-auto #sec-property .section-header-btn { background: var(--indigo-tint); border-color: var(--indigo-border); }
+      body.mode-auto #sec-other-discount .section-header-btn { background: var(--rose-tint); border-color: var(--rose-border); }
+      body.mode-auto #sec-gunvan .section-header-btn { background: var(--purple-tint); border-color: var(--purple-border); }
+      body.mode-auto #sec-challenge .section-header-btn { background: var(--amber-tint); border-color: var(--amber-border); }
+
+      body.mode-auto .section-title {
+        font-size: 14.5px;
+      }
+
+      body.mode-auto .section-chevron {
+        display: block;
+      }
+
+      body.mode-auto #sec-bonus .section-header-btn {
+        padding: 8px 11px;
+      }
+
+      body.mode-auto #sec-bonus .section-title {
+        font-size: 13.5px;
+      }
+
+      body.mode-auto .bonus-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      body.mode-auto .bonus-row {
+        border: none;
+        border-radius: 0;
+        border-top: 1px solid var(--border);
+        padding: 9px 12px;
+        gap: 9px;
+        background: transparent;
+      }
+
+      body.mode-auto .bonus-row:first-child {
+        border-top: none;
+      }
+
+      body.mode-auto .bonus-badge {
+        min-width: 44px;
+        padding: 3px 6px;
+        font-size: 10.5px;
+      }
+
+      body.mode-auto .bonus-title {
+        font-size: 13px;
+      }
+
+      body.mode-auto .bonus-desc {
+        font-size: 11.5px;
+      }
+
+      body.mode-auto .vehicle-layout-toggle {
+        display: inline-flex;
+      }
+
+      body.mode-auto .vehicle-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      body.mode-auto .vehicle-grid.is-carousel {
         display: flex;
-        flex-direction: column;
-        gap: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 10px;
+        padding-bottom: 4px;
+        scrollbar-width: none;
       }
-      .side-updated {
-        font-size: 12px;
-        color: var(--dim);
-        padding: 0 4px;
+
+      body.mode-auto .vehicle-grid.is-carousel::-webkit-scrollbar {
+        display: none;
       }
-      .main {
-        padding: 26px 32px 48px;
+
+      body.mode-auto .vehicle-grid.is-carousel .vehicle-card {
+        flex: 0 0 88%;
+        scroll-snap-align: center;
       }
-      section.block { scroll-margin-top: 24px; }
+
+      body.mode-auto .vehicle-grid.is-carousel + .carousel-footer {
+        display: flex;
+      }
+
+      body.mode-auto .other-discount-row,
+      body.mode-auto .gunvan-row {
+        padding: 11px 12px;
+        gap: 10px;
+      }
     }
   </style>
 </head>
-<body>
-  <!-- 모바일 상단 바 -->
-  <header class="mobile-topbar">
-    <div class="brand">
-      <div class="brand-mark">GTA</div>
-      <div style="min-width:0">
-        <div class="brand-title">GTA 온라인 주간 업데이트</div>
-        <div class="brand-sub" id="mobileUpdated">불러오는 중...</div>
-      </div>
-    </div>
-    <button class="icon-btn round" id="mobileRefreshBtn" type="button" aria-label="새로고침">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-    </button>
-  </header>
-
-  <div class="app">
-    <!-- PC 사이드바 -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">GTA</div>
-        <div style="min-width:0">
-          <div class="brand-title">주간 업데이트</div>
-          <div class="brand-sub">GTA Online Tracker</div>
-        </div>
+<body class="mode-auto">
+  <div class="app-shell">
+    <!-- PC FIXED SIDEBAR -->
+    <aside class="sidebar" aria-label="주간 업데이트 탐색">
+      <div class="brand-block">
+        <span class="live-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="event-badge-text">홀리데이 이벤트</span>
+        </span>
+        <h1 class="brand-title">GTA 5 온라인<br>주간 업데이트</h1>
+        <p class="brand-period tabular" id="period-pc">2026.12.17 ~ 2027.01.06</p>
       </div>
 
-      <nav class="side-nav" id="sideNav">
-        <a href="#sec-bonuses" class="nav-item active" data-spy="sec-bonuses">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
-          <span>배수 보상</span>
+      <div class="mode-switcher" role="group" aria-label="화면 모드 선택">
+        <button type="button" class="mode-btn js-mode-btn is-active" data-mode="auto">자동</button>
+        <button type="button" class="mode-btn js-mode-btn" data-mode="pc">PC</button>
+        <button type="button" class="mode-btn js-mode-btn" data-mode="mobile">모바일</button>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="search" id="search-pc" class="search-input js-search-input" placeholder="차량, 보상, 부동산, HSW, 무기 밴..." aria-label="항목 검색">
+        <button type="button" class="search-clear js-search-clear" aria-label="검색어 지우기">&times;</button>
+      </div>
+
+      <!-- 6개 카테고리 내비게이션 -->
+      <nav class="sidebar-nav" aria-label="카테고리 바로가기">
+        <a href="#sec-bonus" class="nav-link js-nav-link is-active" data-target="sec-bonus">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span class="nav-label">배수 보상</span>
+          </span>
+          <span class="nav-count tabular" data-count-for="sec-bonus">5</span>
         </a>
-        <a href="#sec-vehicles" class="nav-item" data-spy="sec-vehicles">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2m10 0v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2"/></svg>
-          <span>차량 · 포디움</span>
+        <a href="#sec-vehicle" class="nav-link js-nav-link" data-target="sec-vehicle">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.5L7 4h10l2.5 3H21a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"></path><circle cx="7.5" cy="17" r="2.5"></circle><circle cx="16.5" cy="17" r="2.5"></circle></svg>
+            <span class="nav-label">차량</span>
+          </span>
+          <span class="nav-count tabular" data-count-for="sec-vehicle">5</span>
         </a>
-        <a href="#sec-discounts" class="nav-item" data-spy="sec-discounts">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-          <span>부동산 · 할인</span>
+        <a href="#sec-property" class="nav-link js-nav-link" data-target="sec-property">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
+            <span class="nav-label">부동산 할인</span>
+          </span>
+          <span class="nav-count tabular" data-count-for="sec-property">0</span>
         </a>
-        <a href="#sec-gunvan" class="nav-item" data-spy="sec-gunvan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-          <span>무기 밴</span>
+        <a href="#sec-other-discount" class="nav-link js-nav-link" data-target="sec-other-discount">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            <span class="nav-label">기타 할인</span>
+          </span>
+          <span class="nav-count tabular" data-count-for="sec-other-discount">1</span>
         </a>
-        <a href="#sec-challenge" class="nav-item" data-spy="sec-challenge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-          <span>주간 도전</span>
+        <a href="#sec-gunvan" class="nav-link js-nav-link" data-target="sec-gunvan">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="3" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="21"></line><line x1="3" y1="12" x2="7" y2="12"></line><line x1="17" y1="12" x2="21" y2="12"></line></svg>
+            <span class="nav-label">무기 밴</span>
+          </span>
+          <span class="nav-count tabular" data-count-for="sec-gunvan">6</span>
+        </a>
+        <a href="#sec-challenge" class="nav-link js-nav-link" data-target="sec-challenge">
+          <span class="nav-link-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+            <span class="nav-label">주간 도전</span>
+          </span>
+          <span class="nav-count tabular" data-count-for="sec-challenge">1</span>
         </a>
       </nav>
 
-      <div class="side-foot">
-        <div class="side-updated" id="sideUpdated">갱신 확인 중...</div>
-        <button class="icon-btn" id="sideRefreshBtn" type="button" style="width:100%">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          <span>최신 데이터 불러오기</span>
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-action-btn js-refresh-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          데이터 새로고침
         </button>
+        <p class="updated-meta tabular" id="updated-time-pc">확인 기준: 2026.12.17 이벤트</p>
       </div>
     </aside>
 
-    <!-- 메인 -->
-    <main class="main">
-      <div class="hero" id="heroCard">
-        <div class="hero-top">
-          <div>
-            <h1 id="heroTitle">GTA 온라인 주간 업데이트</h1>
-            <div class="hero-period" id="heroPeriod">weekly_data.json 데이터를 불러오는 중입니다...</div>
+    <!-- MOBILE STICKY GLASS HEADER -->
+    <header class="mobile-header">
+      <div class="mobile-header-top">
+        <div class="mobile-title-wrap">
+          <div class="mobile-title-row">
+            <span class="live-dot" aria-hidden="true"></span>
+            <h2 class="mobile-title">GTA 5 주간 업데이트</h2>
           </div>
-          <span class="pill" id="statusPill">로딩 중</span>
+          <p class="mobile-period tabular" id="period-mobile">2026.12.17 ~ 2027.01.06 · 홀리데이</p>
         </div>
-        <p class="hero-summary" id="heroSummary" hidden></p>
-        <div class="stats-grid" id="statsGrid">
-          <div class="stat-box"><div class="stat-label">배수 보상</div><div class="stat-value" id="statBonuses">-</div></div>
-          <div class="stat-box"><div class="stat-label">차량 항목</div><div class="stat-value" id="statVehicles">-</div></div>
-          <div class="stat-box"><div class="stat-label">할인 항목</div><div class="stat-value" id="statDiscounts">-</div></div>
-          <div class="stat-box"><div class="stat-label">무기 밴</div><div class="stat-value" id="statGunvan">-</div></div>
+        <div class="mobile-header-actions">
+          <button type="button" class="icon-btn js-refresh-btn" aria-label="새로고침">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
         </div>
       </div>
 
-      <div class="toolbar">
-        <div class="search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input class="search-input" id="searchInput" type="search" placeholder="차량, 활동, 부동산, 무기 검색..." autocomplete="off" />
-          <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기">×</button>
+      <div class="mobile-controls-row">
+        <div class="mode-switcher" role="group" aria-label="화면 모드 선택">
+          <button type="button" class="mode-btn js-mode-btn is-active" data-mode="auto">자동</button>
+          <button type="button" class="mode-btn js-mode-btn" data-mode="pc">PC</button>
+          <button type="button" class="mode-btn js-mode-btn" data-mode="mobile">모바일</button>
         </div>
-        <button class="icon-btn" id="toggleAllBtn" type="button">할인 모두 펼치기</button>
+        <button type="button" class="collapse-all-btn" id="btn-collapse-all">전체 접기</button>
       </div>
 
-      <div id="loadingArea" class="grid">
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="search" id="search-mobile" class="search-input js-search-input" placeholder="차량, 보상, 부동산, HSW, 무기 밴 검색..." aria-label="모바일 항목 검색">
+        <button type="button" class="search-clear js-search-clear" aria-label="검색어 지우기">&times;</button>
       </div>
 
-      <div id="contentArea" hidden>
-        <!-- 배수 보상 -->
-        <section class="block" id="sec-bonuses">
-          <div class="section-head">
-            <h2 class="section-title">배수 보상 <span class="section-count" id="countBonuses">0</span></h2>
-          </div>
-          <div id="bonusesBox"></div>
-        </section>
+      <div class="scroll-progress-track" aria-hidden="true">
+        <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
+      </div>
+    </header>
 
-        <!-- 차량 -->
-        <section class="block" id="sec-vehicles">
-          <div class="section-head">
-            <h2 class="section-title">차량 · 포디움 · 전시 <span class="section-count" id="countVehicles">0</span></h2>
-          </div>
-          <div id="carouselBox"></div>
-          <div id="vehiclesBox"></div>
-        </section>
-
-        <!-- 할인 -->
-        <section class="block" id="sec-discounts">
-          <div class="section-head">
-            <h2 class="section-title">부동산 · 기타 할인 <span class="section-count" id="countDiscounts">0</span></h2>
-          </div>
-          <div id="discountsBox"></div>
-        </section>
-
-        <!-- 무기 밴 -->
-        <section class="block" id="sec-gunvan">
-          <div class="section-head">
-            <h2 class="section-title">무기 밴 <span class="section-count" id="countGunvan">0</span></h2>
-          </div>
-          <div id="gunvanBox"></div>
-        </section>
-
-        <!-- 주간 도전 -->
-        <section class="block" id="sec-challenge">
-          <div class="section-head">
-            <h2 class="section-title">주간 도전 · 이벤트 <span class="section-count" id="countChallenge">0</span></h2>
-          </div>
-          <div id="challengeBox"></div>
-        </section>
+    <!-- MAIN CONTENT -->
+    <main class="main-wrap">
+      <div class="page-intro">
+        <div>
+          <h2 class="page-intro-title">주간 업데이트 요약</h2>
+          <p class="page-intro-sub" id="intro-sub-pc">2026년 12월 17일 ~ 2027년 1월 6일 홀리데이 이벤트 (배수 보상 · 차량 · 부동산 할인 · 기타 할인 · 무기 밴 · 주간 도전)</p>
+        </div>
       </div>
 
-      <div id="errorArea" hidden></div>
+      <div class="empty-search-state" id="empty-search-state">
+        <p class="empty-search-title">검색 결과가 없습니다.</p>
+        <p class="empty-search-desc">다른 키워드(예: 피자, 시노비, 부동산, HSW, 무기 밴, 도전)로 검색해 보세요.</p>
+      </div>
 
-      <footer class="footer-note" id="footerNote">
-        <span id="footerSource">데이터 파일: ./weekly_data.json</span>
-        <span id="footerCache">오프라인 캐시 지원</span>
-      </footer>
+      <!-- 1. 배수 보상 (#sec-bonus) -->
+      <section class="update-section" id="sec-bonus">
+        <div class="section-header-row">
+          <button type="button" class="section-header-btn js-section-toggle" aria-expanded="true" aria-controls="body-bonus">
+            <span class="section-title-group">
+              <span class="section-bar" aria-hidden="true"></span>
+              <span class="section-title">배수 보상</span>
+            </span>
+            <span class="section-right">
+              <span class="section-count-pill tabular" data-pill-for="sec-bonus">5</span>
+              <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </button>
+        </div>
+        <div class="section-body" id="body-bonus">
+          <div class="bonus-grid" id="bonus-list"></div>
+          <p class="section-no-match" data-empty-for="sec-bonus">일치하는 배수 보상 항목이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 2. 차량 (#sec-vehicle) -->
+      <section class="update-section" id="sec-vehicle">
+        <div class="section-header-row">
+          <button type="button" class="section-header-btn js-section-toggle" aria-expanded="true" aria-controls="body-vehicle">
+            <span class="section-title-group">
+              <span class="section-bar" aria-hidden="true"></span>
+              <span class="section-title">차량</span>
+            </span>
+            <span class="section-right">
+              <span class="section-count-pill tabular" data-pill-for="sec-vehicle">5</span>
+              <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="vehicle-layout-toggle" id="btn-vehicle-layout">세로 보기</button>
+        </div>
+        <div class="section-body" id="body-vehicle">
+          <div class="vehicle-grid is-carousel" id="vehicle-list"></div>
+          <div class="carousel-footer" id="carousel-footer">
+            <div class="carousel-dots" id="carousel-dots" aria-label="차량 슬라이드 선택"></div>
+            <span class="carousel-counter tabular" id="carousel-counter">1 / 5</span>
+          </div>
+          <p class="section-no-match" data-empty-for="sec-vehicle">일치하는 차량 항목이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 3. 부동산 할인 (#sec-property) -->
+      <section class="update-section" id="sec-property">
+        <div class="section-header-row">
+          <button type="button" class="section-header-btn js-section-toggle" aria-expanded="true" aria-controls="body-property">
+            <span class="section-title-group">
+              <span class="section-bar" aria-hidden="true"></span>
+              <span class="section-title">부동산 할인</span>
+            </span>
+            <span class="section-right">
+              <span class="section-count-pill tabular" data-pill-for="sec-property">미확인</span>
+              <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </button>
+        </div>
+        <div class="section-body" id="body-property">
+          <div class="grouped-list" id="property-discount-list"></div>
+          <p class="section-no-match" data-empty-for="sec-property">일치하는 부동산 할인 항목이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 4. 기타 할인 (#sec-other-discount) -->
+      <section class="update-section" id="sec-other-discount">
+        <div class="section-header-row">
+          <button type="button" class="section-header-btn js-section-toggle" aria-expanded="true" aria-controls="body-other-discount">
+            <span class="section-title-group">
+              <span class="section-bar" aria-hidden="true"></span>
+              <span class="section-title">기타 할인</span>
+            </span>
+            <span class="section-right">
+              <span class="section-count-pill tabular" data-pill-for="sec-other-discount">1</span>
+              <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </button>
+        </div>
+        <div class="section-body" id="body-other-discount">
+          <div class="grouped-list" id="other-discount-list"></div>
+          <p class="section-no-match" data-empty-for="sec-other-discount">일치하는 기타 할인 항목이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 5. 무기 밴 (#sec-gunvan) -->
+      <section class="update-section" id="sec-gunvan">
+        <div class="section-header-row">
+          <button type="button" class="section-header-btn js-section-toggle" aria-expanded="true" aria-controls="body-gunvan">
+            <span class="section-title-group">
+              <span class="section-bar" aria-hidden="true"></span>
+              <span class="section-title">무기 밴</span>
+            </span>
+            <span class="section-right">
+              <span class="section-count-pill tabular" data-pill-for="sec-gunvan">6</span>
+              <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </button>
+        </div>
+        <div class="section-body" id="body-gunvan">
+          <div class="grouped-list" id="gunvan-list"></div>
+          <p class="section-no-match" data-empty-for="sec-gunvan">일치하는 무기 밴 항목이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 6. 주간 도전 (#sec-challenge) -->
+      <section class="update-section" id="sec-challenge">
+        <div class="section-header-row">
+          <button type="button" class="section-header-btn js-section-toggle" aria-expanded="true" aria-controls="body-challenge">
+            <span class="section-title-group">
+              <span class="section-bar" aria-hidden="true"></span>
+              <span class="section-title">주간 도전</span>
+            </span>
+            <span class="section-right">
+              <span class="section-count-pill tabular" data-pill-for="sec-challenge">1</span>
+              <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </button>
+        </div>
+        <div class="section-body" id="body-challenge">
+          <div class="grouped-list" id="challenge-list"></div>
+          <p class="section-no-match" data-empty-for="sec-challenge">일치하는 주간 도전 항목이 없습니다.</p>
+        </div>
+      </section>
     </main>
+
+    <!-- MOBILE FLOATING DOCK (6 TABS) -->
+    <nav class="mobile-dock" aria-label="모바일 카테고리 탭">
+      <button type="button" class="dock-btn js-nav-link is-active" data-target="sec-bonus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        <span>보상</span>
+      </button>
+      <button type="button" class="dock-btn js-nav-link" data-target="sec-vehicle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.5L7 4h10l2.5 3H21a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"></path><circle cx="7.5" cy="17" r="2.5"></circle><circle cx="16.5" cy="17" r="2.5"></circle></svg>
+        <span>차량</span>
+      </button>
+      <button type="button" class="dock-btn js-nav-link" data-target="sec-property">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
+        <span>부동산</span>
+      </button>
+      <button type="button" class="dock-btn js-nav-link" data-target="sec-other-discount">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        <span>기타 할인</span>
+      </button>
+      <button type="button" class="dock-btn js-nav-link" data-target="sec-gunvan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="3" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="21"></line><line x1="3" y1="12" x2="7" y2="12"></line><line x1="17" y1="12" x2="21" y2="12"></line></svg>
+        <span>무기 밴</span>
+      </button>
+      <button type="button" class="dock-btn js-nav-link" data-target="sec-challenge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+        <span>도전</span>
+      </button>
+    </nav>
+
+    <!-- SCROLL TO TOP BUTTON -->
+    <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="맨 위로 이동">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </button>
+
+    <!-- VEHICLE LIGHTBOX -->
+    <div class="lightbox" id="vehicle-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <div class="lightbox-dialog">
+        <div class="lightbox-media" id="lightbox-media">
+          <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" decoding="async">
+          <div class="vehicle-img-fallback" id="lightbox-fallback">
+            <span class="fallback-model" id="lightbox-fallback-model"></span>
+            <span class="fallback-desc">외부 이미지 서버가 현재 환경에서 차단되어 사진을 표시할 수 없습니다.</span>
+            <a class="fallback-link" id="lightbox-fallback-link" href="#" target="_blank" rel="noopener noreferrer">공식 차량 사진 보기 ↗</a>
+          </div>
+          <div class="vehicle-scrim" aria-hidden="true"></div>
+          <span class="vehicle-badge" id="lightbox-badge" style="position:absolute;top:10px;left:10px;z-index:6;"></span>
+          <button type="button" class="lightbox-close" id="lightbox-close" aria-label="닫기">&times;</button>
+        </div>
+        <div class="lightbox-body">
+          <div class="lightbox-head">
+            <div class="lightbox-title-group">
+              <div class="lightbox-title-row">
+                <h3 class="lightbox-title" id="lightbox-title"></h3>
+              </div>
+              <p class="lightbox-subname" id="lightbox-subname"></p>
+            </div>
+            <a class="lightbox-ref-link" id="lightbox-ref-link" href="#" target="_blank" rel="noopener noreferrer">상세 스펙 ↗</a>
+          </div>
+          <div class="vehicle-meta-list" id="lightbox-meta"></div>
+          <div class="lightbox-nav">
+            <button type="button" class="lightbox-nav-btn" id="lightbox-prev">이전</button>
+            <span class="lightbox-counter tabular" id="lightbox-counter">1 / 5</span>
+            <button type="button" class="lightbox-nav-btn" id="lightbox-next">다음</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <!-- 모바일 하단 도크 -->
-  <nav class="dock" id="dockNav" aria-label="카테고리 이동">
-    <a href="#sec-bonuses" class="nav-item active" data-spy="sec-bonuses">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
-      <span>보상</span>
-    </a>
-    <a href="#sec-vehicles" class="nav-item" data-spy="sec-vehicles">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2m10 0v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2"/></svg>
-      <span>차량</span>
-    </a>
-    <a href="#sec-discounts" class="nav-item" data-spy="sec-discounts">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-      <span>할인</span>
-    </a>
-    <a href="#sec-gunvan" class="nav-item" data-spy="sec-gunvan">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-      <span>무기밴</span>
-    </a>
-    <a href="#sec-challenge" class="nav-item" data-spy="sec-challenge">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-      <span>도전</span>
-    </a>
-  </nav>
-
   <script>
-    (() => {
-      "use strict";
+    (function () {
+      'use strict';
 
-      const CACHE_KEY = "gta_weekly_data_cache_v2";
-      const DATA_URL = "./weekly_data.json";
-      // 별도 sw.js 파일을 저장소에 올린 경우에만 true로 바꾸세요.
-      const ENABLE_EXTERNAL_SW = false;
+      /* ============================================================
+         1. STATE & DATA (SINGLE SOURCE OF TRUTH)
+         ============================================================ */
+      var VIEW_MODE_KEY = 'gta_weekly_view_mode';
+      var AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+      var ticking = false;
+      var scrollLockUntil = 0;
+      var lockedTarget = '';
+      var currentLightboxIndex = 0;
+      var toastTimer = null;
+      var isCarouselMode = true;
+      var allCollapsed = false;
+      var lastActiveSectionId = 'sec-bonus';
+      var resolvedImgMap = {};
+      var DATA_URL = './weekly_data.json';
+      var isFetchingData = false;
+      var lastFetchTimestamp = 0;
+      var lastDataSourceLabel = '내장 스냅샷';
 
-      // PWA 아이콘 및 매니페스트 인라인 안정화 (단일 파일 업로드 시 404 방지)
-      const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0a0b0e"/><rect x="34" y="34" width="444" height="444" rx="88" fill="url(#g)"/><text x="256" y="302" text-anchor="middle" font-family="sans-serif" font-size="168" font-weight="900" fill="#071d14">GTA</text></svg>`;
-      const ICON_DATA_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON_SVG);
+      /* 배수 보상 (5개) */
+      var BONUS_ITEMS = [
+        {
+          badge: '5X',
+          title: '피자 배달',
+          desc: 'GTA$ 및 RP 5배 (12월 17일 ~ 22일 기준)'
+        },
+        {
+          badge: '3X',
+          title: '눈싸움 데스매치 · 홀리데이 대적 모드',
+          desc: '눈싸움 데스매치 3배 및 홀리데이 대적 모드(호위: 페스티브 리믹스, 비스트 vs. 슬래셔) 보너스'
+        },
+        {
+          badge: '2X',
+          title: '커뮤니티 시리즈',
+          desc: '커뮤니티 시리즈 GTA$ 및 RP 2배'
+        },
+        {
+          badge: '2X',
+          title: '코카인 판매 임무',
+          desc: 'MC 코카인 사업장 판매 임무 GTA$ 및 RP 2배'
+        },
+        {
+          badge: '2X',
+          title: '길거리 딜러',
+          desc: '길거리 딜러 판매 GTA$ 2배'
+        }
+      ];
 
-      function setupPWA() {
+      /* 차량 (5개) — FiveM 공식 모델 CDN → GitHub gta5carimages → GTA Wiki 순 다중 폴백 */
+      var VEHICLE_ITEMS = [
+        {
+          name: '나가사키 시노비',
+          engName: 'Nagasaki Shinobi',
+          model: 'shinobi',
+          status: 'podium',
+          badge: '경품 · 포디움',
+          discountBadge: '',
+          originalPrice: '$2,480,500',
+          salePrice: '$0 (당첨 시)',
+          source: '다이아몬드 카지노 럭키 휠',
+          note: '스포츠 바이크 · 매일 1회 무료 스핀 (GTA+ 2회), 3주간 포디움 유지',
+          refUrl: 'https://gtacars.net/gta5/shinobi',
+          imgs: [
+            { url: 'https://docs.fivem.net/vehicles/shinobi.webp', fit: 'contain', label: 'FiveM CDN' },
+            { url: 'https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/shinobi.png', fit: 'contain', label: 'GitHub' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/Shinobi-GTAOe-FrontQuarter.png', fit: 'cover', label: 'GTA Wiki' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/Shinobi-GTAOe-front.png', fit: 'cover', label: 'GTA Wiki' }
+          ]
+        },
+        {
+          name: '위버막트 SC1',
+          engName: 'Übermacht SC1',
+          model: 'sc1',
+          status: 'prize',
+          badge: '경품 · 경품 차량',
+          discountBadge: '',
+          originalPrice: '$1,603,000',
+          salePrice: '$0 (도전 완료 시)',
+          source: 'LS 자동차 모임 경품 차량 도전',
+          note: 'LS 자동차 모임 레이스 3일 연속 4위 이내 기록 시 획득',
+          refUrl: 'https://gtacars.net/gta5/sc1',
+          imgs: [
+            { url: 'https://docs.fivem.net/vehicles/sc1.webp', fit: 'contain', label: 'FiveM CDN' },
+            { url: 'https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/sc1.png', fit: 'contain', label: 'GitHub' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/SC1-GTAO-FrontQuarter.png', fit: 'cover', label: 'GTA Wiki' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/SC1-GTAO-Front2.png', fit: 'cover', label: 'GTA Wiki' }
+          ]
+        },
+        {
+          name: '마이바츠 몬스트로시티',
+          engName: 'Maibatsu MonstroCiti',
+          model: 'monstrociti',
+          status: 'free',
+          badge: '무료',
+          discountBadge: '100% 할인',
+          originalPrice: '$1,485,000',
+          salePrice: '$0 (무료)',
+          source: '남부 산 안드레아스 슈퍼 오토',
+          note: '12/17 ~ 1/6 전원 무료 · HSW 및 이마니 테크(미사일 전파 방해 / RC) 지원',
+          refUrl: 'https://gtacars.net/gta5/monstrociti',
+          imgs: [
+            { url: 'https://docs.fivem.net/vehicles/monstrociti.webp', fit: 'contain', label: 'FiveM CDN' },
+            { url: 'https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/monstrociti.png', fit: 'contain', label: 'GitHub' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/MonstroCiti-GTAOe-front.png', fit: 'cover', label: 'GTA Wiki' }
+          ]
+        },
+        {
+          name: 'BF 듄 FAV',
+          engName: 'BF Dune FAV',
+          model: 'dune3',
+          status: 'sale',
+          badge: '할인 · 30%',
+          discountBadge: '30% 할인',
+          originalPrice: '$1,130,500',
+          salePrice: '$791,350',
+          source: '군수품 캐시 & 캐리 / 프리미엄 디럭스 모터스포츠',
+          note: '무장 오프로드 버기 · 시메온 전시장 캔디 케인 상징 전시 (거래가 별도)',
+          refUrl: 'https://gtacars.net/gta5/dune3',
+          imgs: [
+            { url: 'https://docs.fivem.net/vehicles/dune3.webp', fit: 'contain', label: 'FiveM CDN' },
+            { url: 'https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/dune3.png', fit: 'contain', label: 'GitHub' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/DuneFAV-GTAO-front.png', fit: 'cover', label: 'GTA Wiki' }
+          ]
+        },
+        {
+          name: '클라시크 브로드웨이',
+          engName: 'Classique Broadway',
+          model: 'broadway',
+          status: 'sale',
+          badge: '할인 · 30%',
+          discountBadge: '30% 할인',
+          originalPrice: '$925,000',
+          salePrice: '$647,500',
+          source: '레전더리 모터스포츠',
+          note: '클래식 머슬카 · 미사일 전파 방해 지원, 택시 작업 50회 시 택시 상징 해금',
+          refUrl: 'https://gtacars.net/gta5/broadway',
+          imgs: [
+            { url: 'https://docs.fivem.net/vehicles/broadway.webp', fit: 'contain', label: 'FiveM CDN' },
+            { url: 'https://raw.githubusercontent.com/MericcaN41/gta5carimages/main/images/broadway.png', fit: 'contain', label: 'GitHub' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/Broadway-GTAOe-FrontQuarter.png', fit: 'cover', label: 'GTA Wiki' },
+            { url: 'https://gta.fandom.com/wiki/Special:FilePath/Broadway-GTAOe-front.png', fit: 'cover', label: 'GTA Wiki' }
+          ]
+        }
+      ];
+
+      /* 부동산 할인 (추후 공식 확인 데이터 추가 시 자동 표시) */
+      var propertyDiscounts = [];
+
+      /* 기타 할인 (부동산·차량·무기 밴 제외) */
+      var otherDiscounts = [
+        {
+          badge: '40%',
+          name: 'HSW 업그레이드',
+          tag: '튜닝',
+          originalPrice: '',
+          salePrice: '',
+          desc: 'LS 자동차 모임 하오의 스페셜 웍스 성능 업그레이드 40% 할인 (PS5 · Xbox Series X|S · PC 인핸스드)'
+        }
+      ];
+
+      /* 무기 밴 (6개) */
+      var GUNVAN_ITEMS = [
+        {
+          badge: '무료',
+          kind: 'free',
+          name: '캔디 케인',
+          tag: '무료',
+          desc: '무기 밴 방문 시 전원 무료 획득'
+        },
+        {
+          badge: '무료',
+          kind: 'free',
+          name: '눈덩이 발사기',
+          tag: '무료',
+          desc: '홀리데이 시즌 무기 밴 전원 무료 획득'
+        },
+        {
+          badge: '무료',
+          kind: 'free',
+          name: '폭죽 발사기',
+          tag: '무료',
+          desc: '무기 밴 전원 무료 획득'
+        },
+        {
+          badge: '50%',
+          kind: 'sale',
+          name: '위도우메이커',
+          tag: '할인',
+          desc: '일반 플레이어 50% 할인 · GTA+ 50% 할인'
+        },
+        {
+          badge: 'GTA+',
+          kind: 'plus',
+          name: '엘 스트리클러 · 레일건 · 스턴 건 · 업 앤 아토마이저',
+          tag: 'GTA+ 무료',
+          desc: '일반 플레이어 10% 할인 · GTA+ 멤버 무료 (언홀리 헬브링거 포함)'
+        },
+        {
+          badge: 'GTA+',
+          kind: 'plus',
+          name: '방탄복 전 품목 · 투척 무기',
+          tag: 'GTA+ 혜택',
+          desc: '방탄복 일반 10% / GTA+ 20% 할인 · 화염병·최루탄·점착 폭탄 일반 10% / GTA+ 무료'
+        }
+      ];
+
+      /* 주간 도전 (1개) */
+      var CHALLENGE_ITEMS = [
+        {
+          badge: '$200K',
+          title: '대적 모드 5회 승리 (12월 17일 ~ 22일)',
+          desc: '완료 시 GTA$200,000 지급 · 예고: 12/23~29 눈싸움 데스매치 5회 승리 · 12/30~1/6 피자 배달 10회 완료'
+        }
+      ];
+
+      /* Single Source of Truth for all 6 sections */
+      var SECTIONS = [
+        {
+          id: 'sec-bonus',
+          label: '배수 보상',
+          shortLabel: '보상',
+          accent: '#34D399',
+          containerId: 'bonus-list',
+          items: BONUS_ITEMS
+        },
+        {
+          id: 'sec-vehicle',
+          label: '차량',
+          shortLabel: '차량',
+          accent: '#38BDF8',
+          containerId: 'vehicle-list',
+          items: VEHICLE_ITEMS
+        },
+        {
+          id: 'sec-property',
+          label: '부동산 할인',
+          shortLabel: '부동산',
+          accent: '#818CF8',
+          containerId: 'property-discount-list',
+          items: propertyDiscounts
+        },
+        {
+          id: 'sec-other-discount',
+          label: '기타 할인',
+          shortLabel: '기타 할인',
+          accent: '#FB7185',
+          containerId: 'other-discount-list',
+          items: otherDiscounts
+        },
+        {
+          id: 'sec-gunvan',
+          label: '무기 밴',
+          shortLabel: '무기 밴',
+          accent: '#C084FC',
+          containerId: 'gunvan-list',
+          items: GUNVAN_ITEMS
+        },
+        {
+          id: 'sec-challenge',
+          label: '주간 도전',
+          shortLabel: '도전',
+          accent: '#FBBF24',
+          containerId: 'challenge-list',
+          items: CHALLENGE_ITEMS
+        }
+      ];
+
+      var SECTION_IDS = [];
+      var TOTAL_COUNTS = {};
+      var ACCENT_COLORS = {};
+      SECTIONS.forEach(function (sec) {
+        SECTION_IDS.push(sec.id);
+        TOTAL_COUNTS[sec.id] = sec.items.length;
+        ACCENT_COLORS[sec.id] = sec.accent;
+      });
+
+      /* iPhone 홈 화면 웹앱(PWA)용 아이콘 및 매니페스트 동적 등록 */
+      function setupIosWebAppAssets() {
         try {
-          const icon = document.createElement("link");
-          icon.rel = "icon";
-          icon.type = "image/svg+xml";
-          icon.href = ICON_DATA_URI;
-          document.head.appendChild(icon);
+          var iconLink = document.getElementById('ios-app-icon');
+          var manifestLink = document.getElementById('pwa-manifest');
+          var iconDataUrl = '';
 
-          const touch = document.createElement("link");
-          touch.rel = "apple-touch-icon";
-          touch.href = ICON_DATA_URI;
-          document.head.appendChild(touch);
+          var canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          var ctx = canvas.getContext('2d');
+          if (ctx) {
+            var grad = ctx.createLinearGradient(0, 0, 180, 180);
+            grad.addColorStop(0, '#13161E');
+            grad.addColorStop(1, '#09090B');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 180, 180);
 
-          if (!document.querySelector('link[rel="manifest"]')) {
-            const manifest = {
-              name: "GTA 온라인 주간 업데이트",
-              short_name: "GTA 주간",
-              start_url: location.href.split("#")[0],
-              display: "standalone",
-              background_color: "#0a0b0e",
-              theme_color: "#0a0b0e",
-              icons: [{ src: ICON_DATA_URI, sizes: "512x512", type: "image/svg+xml", purpose: "any" }]
+            /* 은은한 에메랄드 글로우 */
+            var glow = ctx.createRadialGradient(90, 56, 8, 90, 56, 86);
+            glow.addColorStop(0, 'rgba(52, 211, 153, 0.34)');
+            glow.addColorStop(1, 'rgba(52, 211, 153, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 180, 180);
+
+            /* 상단 포인트 바 */
+            ctx.fillStyle = '#34D399';
+            ctx.fillRect(58, 30, 64, 6);
+
+            /* 앱 아이콘 텍스트 */
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#F4F4F5';
+            ctx.font = 'bold 54px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('GTA', 90, 82);
+
+            ctx.fillStyle = '#34D399';
+            ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+            ctx.fillText('주간', 90, 130);
+
+            iconDataUrl = canvas.toDataURL('image/png');
+            if (iconLink && iconDataUrl) {
+              iconLink.href = iconDataUrl;
+            }
+          }
+
+          if (manifestLink && window.location && window.location.protocol !== 'file:') {
+            var resolvedStartUrl = './';
+            try {
+              resolvedStartUrl = new URL('./', window.location.href).href;
+            } catch (uErr) {
+              resolvedStartUrl = './';
+            }
+            var manifest = {
+              name: 'GTA 5 온라인 주간 업데이트',
+              short_name: 'GTA 주간',
+              display: 'standalone',
+              background_color: '#09090B',
+              theme_color: '#09090B',
+              start_url: resolvedStartUrl,
+              icons: iconDataUrl ? [
+                {
+                  src: iconDataUrl,
+                  sizes: '180x180',
+                  type: 'image/png'
+                }
+              ] : []
             };
-            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-            const link = document.createElement("link");
-            link.rel = "manifest";
-            link.href = URL.createObjectURL(blob);
-            document.head.appendChild(link);
+            manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
           }
-
-          if (ENABLE_EXTERNAL_SW && "serviceWorker" in navigator) {
-            navigator.serviceWorker.register("./sw.js").catch(() => {});
-          }
-        } catch (_) {}
-      }
-
-      // 유틸리티
-      function escapeHtml(val) {
-        return String(val ?? "").replace(/[&<>"']/g, (ch) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[ch]));
-      }
-
-      function safeUrl(url) {
-        if (!url || typeof url !== "string") return "";
-        const s = url.trim();
-        if (/^(https?:|data:image\/|\.\/|\/)/i.test(s)) return s;
-        return "";
-      }
-
-      function pick(obj, keys, fallback = undefined) {
-        if (!obj || typeof obj !== "object") return fallback;
-        for (const k of keys) {
-          if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+        } catch (err) {
+          /* ignore icon/manifest errors on restricted browsers */
         }
-        return fallback;
       }
 
-      function asArray(val) {
-        if (val === undefined || val === null || val === "") return [];
-        return Array.isArray(val) ? val : [val];
-      }
-
-      function formatPrice(val) {
-        if (val === undefined || val === null || val === "") return "";
-        if (typeof val === "number") return "$" + val.toLocaleString("en-US");
-        const s = String(val).trim();
-        if (/^\d[\d,]*$/.test(s)) return "$" + Number(s.replace(/,/g, "")).toLocaleString("en-US");
-        return s;
-      }
-
-      function formatDiscount(val) {
-        if (val === undefined || val === null || val === "") return "";
-        if (typeof val === "number") {
-          const pct = val > 0 && val < 1 ? Math.round(val * 100) : Math.round(val);
-          return pct > 0 ? `${pct}% 할인` : `${Math.abs(pct)}% 할인`;
+      /* 외부 weekly_data.json 동기화 시 배열 참조와 메타 정보 갱신 */
+      function formatKoreanTimestamp(isoString) {
+        try {
+          var d = new Date(isoString);
+          if (isNaN(d.getTime())) return '';
+          var mm = String(d.getMonth() + 1).padStart(2, '0');
+          var dd = String(d.getDate()).padStart(2, '0');
+          var hh = String(d.getHours()).padStart(2, '0');
+          var mi = String(d.getMinutes()).padStart(2, '0');
+          return mm + '.' + dd + ' ' + hh + ':' + mi;
+        } catch (err) {
+          return '';
         }
-        const s = String(val).trim();
-        if (/^\d+$/.test(s)) return `${s}% 할인`;
-        if (s.includes("%") && !s.includes("할인")) return `${s.replace(/^-/, "")} 할인`;
-        return s;
       }
 
-      function formatMultiplier(val) {
-        if (val === undefined || val === null || val === "") return "";
-        if (typeof val === "number") return `${val}X`;
-        return String(val).trim();
-      }
+      function applyRemoteData(payload) {
+        if (!payload || typeof payload !== 'object') return false;
+        if (!Array.isArray(payload.bonuses) || !Array.isArray(payload.vehicles)) return false;
 
-      function formatDateLabel(raw) {
-        if (!raw) return "";
-        const d = new Date(raw);
-        if (Number.isNaN(d.getTime())) return String(raw);
-        return d.toLocaleString("ko-KR", {
-          year: "numeric", month: "2-digit", day: "2-digit",
-          hour: "2-digit", minute: "2-digit"
+        BONUS_ITEMS = payload.bonuses;
+        VEHICLE_ITEMS = payload.vehicles;
+        propertyDiscounts = Array.isArray(payload.propertyDiscounts) ? payload.propertyDiscounts : [];
+        otherDiscounts = Array.isArray(payload.otherDiscounts) ? payload.otherDiscounts : [];
+        GUNVAN_ITEMS = Array.isArray(payload.gunvan) ? payload.gunvan : [];
+        CHALLENGE_ITEMS = Array.isArray(payload.challenges) ? payload.challenges : [];
+
+        /* 새 차량 목록이 반영될 수 있도록 이미지 캐시 초기화 */
+        resolvedImgMap = {};
+
+        /* SECTIONS 참조 및 카운트 재동기화 */
+        SECTIONS.forEach(function (sec) {
+          if (sec.id === 'sec-bonus') sec.items = BONUS_ITEMS;
+          if (sec.id === 'sec-vehicle') sec.items = VEHICLE_ITEMS;
+          if (sec.id === 'sec-property') sec.items = propertyDiscounts;
+          if (sec.id === 'sec-other-discount') sec.items = otherDiscounts;
+          if (sec.id === 'sec-gunvan') sec.items = GUNVAN_ITEMS;
+          if (sec.id === 'sec-challenge') sec.items = CHALLENGE_ITEMS;
+          TOTAL_COUNTS[sec.id] = sec.items.length;
         });
+
+        /* 상단 기간 / 이벤트 메타 UI 갱신 */
+        if (payload.meta && typeof payload.meta === 'object') {
+          var badgeTextEl = document.getElementById('event-badge-text');
+          var periodPcEl = document.getElementById('period-pc');
+          var periodMobileEl = document.getElementById('period-mobile');
+          var introSubEl = document.getElementById('intro-sub-pc');
+          var updatedEl = document.getElementById('updated-time-pc');
+
+          if (badgeTextEl && payload.meta.eventTitle) badgeTextEl.textContent = payload.meta.eventTitle;
+          if (periodPcEl && payload.meta.period) periodPcEl.textContent = payload.meta.period;
+          if (periodMobileEl && payload.meta.period) {
+            var shortTitle = payload.meta.eventTitle ? (' · ' + payload.meta.eventTitle) : '';
+            periodMobileEl.textContent = payload.meta.period + shortTitle;
+          }
+          if (introSubEl && payload.meta.periodLong) introSubEl.textContent = payload.meta.periodLong;
+
+          var formatted = formatKoreanTimestamp(payload.meta.updatedAt);
+          if (updatedEl) {
+            updatedEl.textContent = formatted
+              ? ('자동 갱신: ' + formatted)
+              : '자동 갱신: 최신 JSON';
+          }
+        }
+
+        lastDataSourceLabel = 'weekly_data.json';
+        renderAllSections();
+
+        var searchInputs = document.querySelectorAll('.js-search-input');
+        var currentVal = searchInputs.length > 0 ? searchInputs[0].value : '';
+        applyFilter(currentVal);
+        return true;
       }
 
-      // snake_case / camelCase 호환 데이터 어댑터
-      function normalizeData(raw) {
-        const root = pick(raw, ["data", "gta_online", "gtaOnline", "weekly"], raw) || {};
+      function fetchWeeklyData(isManual) {
+        if (isFetchingData) return;
 
-        const meta = {
-          title: pick(root, ["title", "week_title", "weekTitle", "event_name", "eventName"], "GTA 온라인 주간 업데이트"),
-          period: pick(root, ["period", "date_range", "dateRange", "dates", "week_range", "weekRange", "valid_until", "validUntil"], ""),
-          updatedAt: pick(root, ["updated_at", "updatedAt", "last_updated", "lastUpdated", "generated_at", "generatedAt", "timestamp"], ""),
-          summary: pick(root, ["summary", "overview", "highlights", "note"], ""),
-          source: pick(root, ["source", "source_name", "sourceName"], ""),
-          sourceUrl: pick(root, ["source_url", "sourceUrl", "url"], ""),
-          sources: asArray(pick(root, ["sources"], []))
-        };
-
-        // 1) 배수 보상
-        const rawBonuses = [
-          ...asArray(pick(root, ["bonuses", "multipliers", "bonus_events", "bonusEvents", "double_bonuses", "doubleBonuses", "rewards"], []))
-        ];
-        const bonuses = rawBonuses.map((item) => {
-          if (typeof item === "string") {
-            return { title: item, multiplier: "", description: "", category: "", gtaPlus: false };
+        /* 로컬 파일 직접 열기(file://) 환경에서는 CORS로 실패하므로 내장 데이터 유지 */
+        if (window.location && window.location.protocol === 'file:') {
+          if (isManual) {
+            renderAllSections();
+            showToast('로컬 파일 모드입니다. 웹 호스팅 시 weekly_data.json을 자동 조회합니다.');
           }
-          return {
-            title: pick(item, ["title", "name", "activity", "mode", "event", "item"], "보상 이벤트"),
-            multiplier: formatMultiplier(pick(item, ["multiplier", "rate", "bonus", "reward", "value"], "")),
-            description: pick(item, ["description", "detail", "desc", "note", "notes"], ""),
-            category: pick(item, ["category", "type", "group"], ""),
-            gtaPlus: Boolean(pick(item, ["gta_plus", "gtaPlus"], false))
-          };
-        }).filter((b) => b.title);
-
-        // 2) 차량 (포디움 / 경품 / 전시 / 테스트 트랙 / 일반 할인)
-        const vehicles = [];
-        const pushVehicle = (item, defaultSource, defaultBadge) => {
-          if (!item) return;
-          if (typeof item === "string") {
-            vehicles.push({
-              name: item, brand: "", source: defaultSource, badge: defaultBadge,
-              discount: "", price: "", salePrice: "", image: "", note: ""
-            });
-            return;
-          }
-          const name = pick(item, ["name", "model", "title", "car_name", "carName", "vehicle", "item"], "");
-          if (!name) return;
-          vehicles.push({
-            name,
-            brand: pick(item, ["brand", "manufacturer", "make"], ""),
-            source: pick(item, ["source", "location", "dealership", "where", "store", "shop", "category", "type"], defaultSource),
-            badge: pick(item, ["badge", "label", "tag", "status"], defaultBadge),
-            discount: formatDiscount(pick(item, ["discount", "discount_rate", "discountRate", "percent", "sale"], "")),
-            price: formatPrice(pick(item, ["price", "original_price", "originalPrice", "regular_price", "regularPrice"], "")),
-            salePrice: formatPrice(pick(item, ["sale_price", "salePrice", "discounted_price", "discountedPrice", "final_price", "finalPrice"], "")),
-            image: safeUrl(pick(item, ["image", "image_url", "imageUrl", "img", "photo", "thumbnail", "thumbnail_url", "thumbnailUrl"], "")),
-            note: pick(item, ["note", "description", "detail", "desc", "condition", "challenge", "livery"], "")
-          });
-        };
-
-        asArray(pick(root, ["podium_vehicle", "podiumVehicle", "podium", "lucky_wheel", "luckyWheel", "casino_podium", "casinoPodium"])).forEach((v) => pushVehicle(v, "다이아몬드 카지노 포디움", "포디움"));
-        asArray(pick(root, ["prize_ride", "prizeRide", "ls_car_meet_prize", "lsCarMeetPrize", "car_meet_prize", "carMeetPrize"])).forEach((v) => pushVehicle(v, "LS 자동차 모임 경품", "경품"));
-        asArray(pick(root, ["hsw_test_ride", "hswTestRide"])).forEach((v) => pushVehicle(v, "HSW 프리미엄 시승", "HSW"));
-        asArray(pick(root, ["luxury_autos", "luxuryAutos"])).forEach((v) => pushVehicle(v, "럭셔리 오토", "전시"));
-        asArray(pick(root, ["simeon", "simeons", "pdm", "premium_motorsport", "premiumMotorsport"])).forEach((v) => pushVehicle(v, "시몬 PDM", "전시"));
-        asArray(pick(root, ["salvage_yard", "salvageYard", "robbery_vehicles", "robberyVehicles"])).forEach((v) => pushVehicle(v, "폐차장 강도", "폐차장"));
-        asArray(pick(root, ["test_rides", "testRides", "test_track", "testTrack", "ls_car_meet_test", "lsCarMeetTest"])).forEach((v) => pushVehicle(v, "LS 자동차 모임 테스트", "시승"));
-        asArray(pick(root, ["vehicles", "vehicle_discounts", "vehicleDiscounts", "featured_vehicles", "featuredVehicles", "cars"])).forEach((v) => pushVehicle(v, "할인 차량", ""));
-
-        // 3) 부동산 · 기타 할인 (배열/객체 맵 모두 지원)
-        const discountGroups = {};
-        const addDiscount = (groupName, item) => {
-          const g = String(groupName || "기타 할인").trim();
-          if (!discountGroups[g]) discountGroups[g] = [];
-          if (typeof item === "string") {
-            discountGroups[g].push({ title: item, discount: "", price: "", salePrice: "", description: "" });
-            return;
-          }
-          if (!item || typeof item !== "object") return;
-          const title = pick(item, ["title", "name", "item", "property", "label"], "");
-          if (!title) return;
-          discountGroups[g].push({
-            title,
-            discount: formatDiscount(pick(item, ["discount", "discount_rate", "discountRate", "percent", "sale"], "")),
-            price: formatPrice(pick(item, ["price", "original_price", "originalPrice"], "")),
-            salePrice: formatPrice(pick(item, ["sale_price", "salePrice", "discounted_price", "discountedPrice"], "")),
-            description: pick(item, ["description", "detail", "desc", "note", "notes"], "")
-          });
-        };
-
-        const rawProps = pick(root, ["property_discounts", "propertyDiscounts", "properties"]);
-        asArray(rawProps).forEach((it) => addDiscount(pick(it, ["category", "type", "group"], "부동산"), it));
-
-        const rawDiscounts = pick(root, ["discounts", "other_discounts", "otherDiscounts", "sales"]);
-        if (Array.isArray(rawDiscounts)) {
-          rawDiscounts.forEach((it) => addDiscount(pick(it, ["category", "type", "group"], "기타 할인"), it));
-        } else if (rawDiscounts && typeof rawDiscounts === "object") {
-          const labelMap = {
-            properties: "부동산", property: "부동산",
-            vehicles: "이동수단 할인", cars: "이동수단 할인",
-            upgrades: "업그레이드", mods: "업그레이드",
-            weapons: "무기", clothing: "의상 · 액세서리",
-            other: "기타 할인", others: "기타 할인", misc: "기타 할인"
-          };
-          for (const [k, v] of Object.entries(rawDiscounts)) {
-            const label = labelMap[k.toLowerCase()] || k;
-            asArray(v).forEach((it) => addDiscount(label, it));
-          }
+          return;
         }
 
-        const totalDiscounts = Object.values(discountGroups).reduce((sum, arr) => sum + arr.length, 0);
+        isFetchingData = true;
+        var cacheBustUrl = DATA_URL + '?t=' + Date.now();
 
-        // 4) 무기 밴
-        const rawGV = pick(root, ["gun_van", "gunVan", "gunvan"]);
-        const gunVan = { location: "", note: "", items: [] };
-        if (Array.isArray(rawGV)) {
-          gunVan.items = rawGV.map(normGunVanItem).filter(Boolean);
-        } else if (rawGV && typeof rawGV === "object") {
-          gunVan.location = pick(rawGV, ["location", "area", "hint", "spawn"], "");
-          gunVan.note = pick(rawGV, ["note", "description", "detail"], "");
-          const lists = [
-            ["무기", pick(rawGV, ["weapons", "items", "inventory", "list"], [])],
-            ["투척무기", pick(rawGV, ["throwables"], [])],
-            ["방탄복", pick(rawGV, ["armor", "armors"], [])]
-          ];
-          lists.forEach(([cat, arr]) => {
-            asArray(arr).forEach((it) => {
-              const parsed = normGunVanItem(it, cat);
-              if (parsed) gunVan.items.push(parsed);
-            });
+        fetch(cacheBustUrl, { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (json) {
+            var applied = applyRemoteData(json);
+            if (!applied) throw new Error('JSON 형식 불일치');
+            lastFetchTimestamp = Date.now();
+            if (isManual) {
+              showToast('최신 weekly_data.json 데이터를 불러왔습니다.');
+            }
+          })
+          .catch(function (err) {
+            console.warn('weekly_data.json 자동 조회 생략(내장 데이터 유지):', err);
+            var metaEl = document.getElementById('updated-time-pc');
+            if (metaEl && lastDataSourceLabel === '내장 스냅샷') {
+              metaEl.textContent = '내장 데이터 표시 중 (JSON 미연결)';
+            }
+            if (isManual) {
+              renderAllSections();
+              var searchInputs = document.querySelectorAll('.js-search-input');
+              applyFilter(searchInputs.length > 0 ? searchInputs[0].value : '');
+              showToast('원격 JSON이 없어 내장 스냅샷으로 새로고침했습니다.');
+            }
+          })
+          .finally(function () {
+            isFetchingData = false;
           });
-          if (gunVan.items.length === 0) {
-            const maybeName = pick(rawGV, ["name", "title", "item"]);
-            if (maybeName) gunVan.items.push(normGunVanItem(rawGV, "무기"));
-          }
-        } else if (typeof rawGV === "string") {
-          gunVan.note = rawGV;
+      }
+
+      /* ============================================================
+         2. UTILITY HELPERS & IMAGE FALLBACK LOADER
+         ============================================================ */
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isMobileLayout() {
+        var body = document.body;
+        if (body.classList.contains('mode-mobile')) return true;
+        if (body.classList.contains('mode-pc')) return false;
+        return window.innerWidth <= 820;
+      }
+
+      function getBadgeClass(status) {
+        if (status === 'free') return 'is-free';
+        if (status === 'sale') return 'is-sale';
+        if (status === 'prize') return 'is-prize';
+        return 'is-podium';
+      }
+
+      function buildPriceHtml(item) {
+        var saleClass = item.status === 'free'
+          ? 'is-free'
+          : (item.status === 'sale' ? 'is-sale' : 'is-prize');
+        var html = '<div class="price-flow">';
+        if (item.originalPrice) {
+          html += '<span class="price-orig tabular">' + escapeHtml(item.originalPrice) + '</span>';
+          html += '<span class="price-arrow" aria-hidden="true">→</span>';
+        }
+        html += '<span class="price-sale tabular ' + saleClass + '">' + escapeHtml(item.salePrice) + '</span>';
+        if (item.discountBadge) {
+          var chipClass = item.status === 'free' ? 'is-free' : 'is-sale';
+          html += '<span class="discount-chip tabular ' + chipClass + '">' + escapeHtml(item.discountBadge) + '</span>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function showToast(msg) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('is-visible');
+        }, 2200);
+      }
+
+      /* Ordered multi-CDN loader with cache and per-source fit control */
+      function loadVehicleImage(imgEl, mediaEl, vehicleIdx) {
+        var item = VEHICLE_ITEMS[vehicleIdx];
+        if (!imgEl || !mediaEl || !item || !Array.isArray(item.imgs) || item.imgs.length === 0) {
+          if (mediaEl) mediaEl.classList.add('is-img-failed');
+          return;
         }
 
-        function normGunVanItem(it, defaultCat = "무기") {
-          if (typeof it === "string") {
-            return { title: it, category: defaultCat, discount: "", price: "", gtaPlusDiscount: "" };
-          }
-          if (!it || typeof it !== "object") return null;
-          const title = pick(it, ["name", "title", "weapon", "item"], "");
-          if (!title) return null;
-          return {
-            title,
-            category: pick(it, ["category", "type", "group"], defaultCat),
-            discount: formatDiscount(pick(it, ["discount", "discount_rate", "discountRate", "percent"], "")),
-            price: formatPrice(pick(it, ["price", "sale_price", "salePrice", "cost"], "")),
-            gtaPlusDiscount: formatDiscount(pick(it, ["gta_plus_discount", "gtaPlusDiscount", "gta_plus", "gtaPlus"], ""))
-          };
-        }
+        var token = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+        imgEl.setAttribute('data-load-token', token);
+        imgEl.classList.remove('is-loaded');
+        mediaEl.classList.remove('is-ready', 'is-img-failed', 'is-cover-mode');
 
-        // 5) 주간 도전 & 타임 트라이얼 & 기타
-        const challenges = [];
-        const rawChal = pick(root, ["weekly_challenge", "weeklyChallenge", "challenge", "challenges"]);
-        asArray(rawChal).forEach((it) => {
-          if (typeof it === "string") {
-            challenges.push({ kind: "주간 도전", title: it, reward: "", description: "" });
-          } else if (it && typeof it === "object") {
-            challenges.push({
-              kind: pick(it, ["kind", "type", "category"], "주간 도전"),
-              title: pick(it, ["title", "name", "objective", "task", "goal", "description"], "주간 도전"),
-              reward: formatPrice(pick(it, ["reward", "payout", "prize", "bonus"], "")),
-              description: pick(it, ["detail", "desc", "note"], "")
-            });
+        var queue = [];
+        var cached = resolvedImgMap[vehicleIdx];
+        if (cached) queue.push(cached);
+        item.imgs.forEach(function (entry) {
+          if (!cached || entry.url !== cached.url) {
+            queue.push(entry);
           }
         });
 
-        const trials = pick(root, ["time_trials", "timeTrials", "trials"]);
-        if (Array.isArray(trials)) {
-          trials.forEach((it) => {
-            if (typeof it === "string") {
-              challenges.push({ kind: "타임 트라이얼", title: it, reward: "", description: "" });
-            } else if (it && typeof it === "object") {
-              challenges.push({
-                kind: pick(it, ["type", "kind", "category"], "타임 트라이얼"),
-                title: pick(it, ["name", "title", "location", "track"], "타임 트라이얼"),
-                reward: formatPrice(pick(it, ["reward", "payout"], "")),
-                description: pick(it, ["description", "detail", "note"], "")
-              });
+        var cursor = 0;
+        function tryNext() {
+          if (imgEl.getAttribute('data-load-token') !== token) return;
+          if (cursor >= queue.length) {
+            imgEl.onload = null;
+            imgEl.onerror = null;
+            mediaEl.classList.add('is-img-failed');
+            return;
+          }
+
+          var candidate = queue[cursor];
+          cursor += 1;
+          var fit = candidate.fit || 'contain';
+
+          imgEl.setAttribute('data-fit', fit);
+          imgEl.setAttribute('data-source', candidate.label || '');
+          if (fit === 'cover') {
+            mediaEl.classList.add('is-cover-mode');
+          } else {
+            mediaEl.classList.remove('is-cover-mode');
+          }
+
+          imgEl.onload = function () {
+            if (imgEl.getAttribute('data-load-token') !== token) return;
+            resolvedImgMap[vehicleIdx] = candidate;
+            imgEl.classList.add('is-loaded');
+            mediaEl.classList.add('is-ready');
+          };
+
+          imgEl.onerror = function () {
+            if (imgEl.getAttribute('data-load-token') !== token) return;
+            tryNext();
+          };
+
+          imgEl.src = candidate.url;
+        }
+
+        tryNext();
+      }
+
+      /* ============================================================
+         3. SECTION RENDERERS
+         ============================================================ */
+      function renderBonusItems(container) {
+        var html = [];
+        BONUS_ITEMS.forEach(function (b) {
+          var q = [b.badge, b.title, b.desc, '배수 보상'].join(' ').toLowerCase();
+          html.push(
+            '<article class="bonus-row js-filter-item" data-search="' + escapeHtml(q) + '">' +
+              '<span class="bonus-badge tabular">' + escapeHtml(b.badge) + '</span>' +
+              '<div class="bonus-text">' +
+                '<h4 class="bonus-title">' + escapeHtml(b.title) + '</h4>' +
+                '<p class="bonus-desc">' + escapeHtml(b.desc) + '</p>' +
+              '</div>' +
+            '</article>'
+          );
+        });
+        container.innerHTML = html.join('');
+      }
+
+      function renderVehicleItems(container) {
+        var html = [];
+        VEHICLE_ITEMS.forEach(function (v, idx) {
+          var badgeClass = getBadgeClass(v.status);
+          var safeRefUrl = v.refUrl || '#';
+          var q = [v.name, v.engName, v.model, v.badge, v.discountBadge, v.originalPrice, v.salePrice, v.source, v.note, '차량'].join(' ').toLowerCase();
+          html.push(
+            '<article class="vehicle-card js-filter-item" data-vehicle-index="' + idx + '" data-search="' + escapeHtml(q) + '">' +
+              '<div class="vehicle-media js-open-lightbox" data-vehicle-index="' + idx + '" role="button" tabindex="0" aria-label="' + escapeHtml(v.name) + ' 사진 크게 보기">' +
+                '<img class="js-vehicle-img" data-vehicle-index="' + idx + '" alt="' + escapeHtml(v.name + ' (' + v.engName + ')') + '" loading="eager" decoding="async" referrerpolicy="no-referrer">' +
+                '<div class="vehicle-img-fallback">' +
+                  '<span class="fallback-model">' + escapeHtml(v.engName + ' (' + v.model + ')') + '</span>' +
+                  '<span class="fallback-desc">외부 이미지 서버가 현재 환경에서 차단되어 사진을 불러오지 못했습니다.</span>' +
+                  '<a class="fallback-link js-stop-prop" href="' + escapeHtml(safeRefUrl) + '" target="_blank" rel="noopener noreferrer">공식 차량 사진 보기 ↗</a>' +
+                '</div>' +
+                '<div class="vehicle-scrim" aria-hidden="true"></div>' +
+                '<span class="vehicle-badge ' + badgeClass + '">' + escapeHtml(v.badge) + '</span>' +
+                '<span class="zoom-hint" aria-hidden="true">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>' +
+                '</span>' +
+              '</div>' +
+              '<div class="vehicle-body">' +
+                '<div class="vehicle-head">' +
+                  '<h4 class="vehicle-name">' + escapeHtml(v.name) + '</h4>' +
+                  '<p class="vehicle-subname">' + escapeHtml(v.engName) + ' · ' + escapeHtml(v.model) + '</p>' +
+                '</div>' +
+                '<div class="vehicle-meta-list">' +
+                  '<div class="vehicle-meta-row">' +
+                    '<span class="vehicle-meta-label">가격</span>' +
+                    '<div class="vehicle-meta-value">' + buildPriceHtml(v) + '</div>' +
+                  '</div>' +
+                  '<div class="vehicle-meta-row">' +
+                    '<span class="vehicle-meta-label">획득처</span>' +
+                    '<span class="vehicle-meta-value">' + escapeHtml(v.source) + '</span>' +
+                  '</div>' +
+                  '<div class="vehicle-meta-row">' +
+                    '<span class="vehicle-meta-label">특징/참고</span>' +
+                    '<span class="vehicle-meta-value">' + escapeHtml(v.note) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        });
+        container.innerHTML = html.join('');
+
+        /* Start ordered multi-CDN load for each vehicle photo */
+        var imgs = container.querySelectorAll('.js-vehicle-img');
+        imgs.forEach(function (img) {
+          var idx = parseInt(img.getAttribute('data-vehicle-index'), 10);
+          var media = img.closest('.vehicle-media');
+          if (!isNaN(idx) && media) {
+            loadVehicleImage(img, media, idx);
+          }
+        });
+
+        /* Prevent fallback link clicks from opening the lightbox */
+        var links = container.querySelectorAll('.js-stop-prop');
+        links.forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.stopPropagation();
+          });
+        });
+
+        updateCarouselDots();
+      }
+
+      /* Render 부동산 할인 list (honest unconfirmed fallback when empty) */
+      function renderPropertyDiscounts(container) {
+        var rows = [];
+
+        if (propertyDiscounts.length > 0) {
+          propertyDiscounts.forEach(function (p) {
+            var q = [p.tag || '부동산', p.badge, p.name, p.desc, p.originalPrice || '', p.salePrice || '', '부동산 할인'].join(' ').toLowerCase();
+            var priceHtml = (p.originalPrice && p.salePrice)
+              ? '<div class="other-discount-price"><span class="price-orig tabular">' + escapeHtml(p.originalPrice) + '</span><span class="price-arrow">→</span><span class="price-sale tabular is-sale">' + escapeHtml(p.salePrice) + '</span></div>'
+              : '';
+            rows.push(
+              '<article class="other-discount-row js-filter-item" data-confirmed="true" data-search="' + escapeHtml(q) + '">' +
+                '<span class="other-discount-badge tabular">' + escapeHtml(p.badge) + '</span>' +
+                '<div class="other-discount-body">' +
+                  '<div class="other-discount-head">' +
+                    '<h4 class="other-discount-title">' + escapeHtml(p.name) + '</h4>' +
+                    '<span class="tag-pill">' + escapeHtml(p.tag || '부동산') + '</span>' +
+                  '</div>' +
+                  priceHtml +
+                  '<p class="other-discount-desc">' + escapeHtml(p.desc) + '</p>' +
+                '</div>' +
+              '</article>'
+            );
+          });
+        } else {
+          var pq = '부동산 할인 미확인 확인 필요 이번 주 부동산 할인 항목 weekly_data.json';
+          rows.push(
+            '<article class="other-discount-row is-unconfirmed-row js-filter-item" data-confirmed="false" data-search="' + escapeHtml(pq) + '">' +
+              '<span class="other-discount-badge is-unconfirmed">미확인</span>' +
+              '<div class="other-discount-body">' +
+                '<div class="other-discount-head">' +
+                  '<h4 class="other-discount-title">이번 주 부동산 할인 항목 (확인 필요)</h4>' +
+                  '<span class="tag-pill">부동산</span>' +
+                '</div>' +
+                '<p class="other-discount-desc">현재 불러온 데이터셋에 확인된 부동산 할인 정보가 없습니다. 추후 weekly_data.json 자동 연동 또는 공식 패치노트 반영 시 이 영역에 원가 → 할인가 형태로 자동 표시됩니다.</p>' +
+              '</div>' +
+            '</article>'
+          );
+        }
+
+        container.innerHTML = rows.join('');
+      }
+
+      /* Render 기타 할인 list */
+      function renderOtherDiscounts(container) {
+        var rows = [];
+
+        otherDiscounts.forEach(function (d) {
+          var q = [d.tag, d.badge, d.name, d.desc, d.originalPrice || '', d.salePrice || '', '기타 할인 업그레이드'].join(' ').toLowerCase();
+          var priceHtml = (d.originalPrice && d.salePrice)
+            ? '<div class="other-discount-price"><span class="price-orig tabular">' + escapeHtml(d.originalPrice) + '</span><span class="price-arrow">→</span><span class="price-sale tabular is-sale">' + escapeHtml(d.salePrice) + '</span></div>'
+            : '';
+          rows.push(
+            '<article class="other-discount-row js-filter-item" data-confirmed="true" data-search="' + escapeHtml(q) + '">' +
+              '<span class="other-discount-badge tabular">' + escapeHtml(d.badge) + '</span>' +
+              '<div class="other-discount-body">' +
+                '<div class="other-discount-head">' +
+                  '<h4 class="other-discount-title">' + escapeHtml(d.name) + '</h4>' +
+                  '<span class="tag-pill">' + escapeHtml(d.tag) + '</span>' +
+                '</div>' +
+                priceHtml +
+                '<p class="other-discount-desc">' + escapeHtml(d.desc) + '</p>' +
+              '</div>' +
+            '</article>'
+          );
+        });
+
+        container.innerHTML = rows.join('');
+      }
+
+      function renderGunVanItems(container) {
+        var rows = [];
+        GUNVAN_ITEMS.forEach(function (g) {
+          var kindClass = g.kind === 'free' ? 'is-free' : (g.kind === 'plus' ? 'is-plus' : 'is-sale');
+          var q = [g.badge, g.name, g.tag, g.desc, '무기 밴'].join(' ').toLowerCase();
+          rows.push(
+            '<article class="gunvan-row js-filter-item" data-search="' + escapeHtml(q) + '">' +
+              '<span class="gunvan-badge tabular ' + kindClass + '">' + escapeHtml(g.badge) + '</span>' +
+              '<div class="gunvan-body">' +
+                '<div class="gunvan-head">' +
+                  '<h4 class="gunvan-title">' + escapeHtml(g.name) + '</h4>' +
+                  '<span class="tag-pill">' + escapeHtml(g.tag) + '</span>' +
+                '</div>' +
+                '<p class="gunvan-desc">' + escapeHtml(g.desc) + '</p>' +
+              '</div>' +
+            '</article>'
+          );
+        });
+        container.innerHTML = rows.join('');
+      }
+
+      function renderChallengeItems(container) {
+        var rows = [];
+        CHALLENGE_ITEMS.forEach(function (c) {
+          var q = [c.badge, c.title, c.desc, '주간 도전'].join(' ').toLowerCase();
+          rows.push(
+            '<article class="challenge-row js-filter-item" data-search="' + escapeHtml(q) + '">' +
+              '<span class="challenge-badge tabular">' + escapeHtml(c.badge) + '</span>' +
+              '<div class="challenge-body">' +
+                '<h4 class="challenge-title">' + escapeHtml(c.title) + '</h4>' +
+                '<p class="challenge-desc">' + escapeHtml(c.desc) + '</p>' +
+              '</div>' +
+            '</article>'
+          );
+        });
+        container.innerHTML = rows.join('');
+      }
+
+      function renderSection(sec) {
+        var el = document.getElementById(sec.containerId);
+        if (!el) return;
+
+        if (sec.id === 'sec-bonus') {
+          renderBonusItems(el);
+          return;
+        }
+        if (sec.id === 'sec-vehicle') {
+          renderVehicleItems(el);
+          return;
+        }
+        if (sec.id === 'sec-property') {
+          renderPropertyDiscounts(el);
+          return;
+        }
+        if (sec.id === 'sec-other-discount') {
+          renderOtherDiscounts(el);
+          return;
+        }
+        if (sec.id === 'sec-gunvan') {
+          renderGunVanItems(el);
+          return;
+        }
+        if (sec.id === 'sec-challenge') {
+          renderChallengeItems(el);
+        }
+      }
+
+      function renderAllSections() {
+        SECTIONS.forEach(function (sec) {
+          try {
+            renderSection(sec);
+          } catch (err) {
+            console.error('섹션 렌더링 오류 (' + sec.id + '):', err);
+          }
+        });
+      }
+
+      /* ============================================================
+         4. SEARCH & FILTER
+         ============================================================ */
+      function applyFilter(rawQuery) {
+        var q = String(rawQuery || '').trim().toLowerCase();
+        var totalVisible = 0;
+
+        SECTIONS.forEach(function (sec) {
+          var secId = sec.id;
+          var sectionEl = document.getElementById(secId);
+          if (!sectionEl) return;
+
+          var items = sectionEl.querySelectorAll('.js-filter-item');
+          var count = 0;
+          var confirmedCount = 0;
+
+          items.forEach(function (item) {
+            var haystack = item.getAttribute('data-search') || '';
+            var matched = !q || haystack.indexOf(q) !== -1;
+            item.style.display = matched ? '' : 'none';
+            if (matched) {
+              count += 1;
+              if (item.getAttribute('data-confirmed') !== 'false') {
+                confirmedCount += 1;
+              }
             }
           });
-        } else if (trials && typeof trials === "object") {
-          for (const [k, v] of Object.entries(trials)) {
-            if (v) challenges.push({ kind: k, title: typeof v === "string" ? v : pick(v, ["name", "title", "location"], JSON.stringify(v)), reward: "", description: "" });
+
+          totalVisible += count;
+
+          var emptyNotice = sectionEl.querySelector('[data-empty-for="' + secId + '"]');
+          if (emptyNotice) {
+            if (q && count === 0) {
+              emptyNotice.classList.add('is-visible');
+            } else {
+              emptyNotice.classList.remove('is-visible');
+            }
+          }
+
+          var isPropertyEmpty = secId === 'sec-property' && propertyDiscounts.length === 0;
+          var displayCount = secId === 'sec-property' ? confirmedCount : count;
+          var navLabel = isPropertyEmpty
+            ? '0'
+            : (q ? (displayCount + ' / ' + TOTAL_COUNTS[secId]) : String(TOTAL_COUNTS[secId]));
+          var pillLabel = isPropertyEmpty ? '미확인' : navLabel;
+
+          var navCnt = document.querySelector('[data-count-for="' + secId + '"]');
+          if (navCnt) navCnt.textContent = navLabel;
+          var pill = document.querySelector('[data-pill-for="' + secId + '"]');
+          if (pill) pill.textContent = pillLabel;
+        });
+
+        var globalEmpty = document.getElementById('empty-search-state');
+        if (globalEmpty) {
+          if (q && totalVisible === 0) {
+            globalEmpty.classList.add('is-visible');
+          } else {
+            globalEmpty.classList.remove('is-visible');
           }
         }
 
-        const priority = pick(root, ["priority_file", "priorityFile", "fib_file", "fibFile"]);
-        if (priority) {
-          challenges.push({
-            kind: "우선 목표 파일",
-            title: typeof priority === "string" ? priority : pick(priority, ["title", "name", "mission"], "우선 목표 파일"),
-            reward: typeof priority === "object" ? formatPrice(pick(priority, ["reward", "payout"], "")) : "",
-            description: typeof priority === "object" ? pick(priority, ["description", "detail", "note"], "") : ""
+        var clearBtns = document.querySelectorAll('.js-search-clear');
+        clearBtns.forEach(function (btn) {
+          if (q) {
+            btn.classList.add('is-visible');
+          } else {
+            btn.classList.remove('is-visible');
+          }
+        });
+
+        updateCarouselDots();
+      }
+
+      /* ============================================================
+         5. MOBILE CAROUSEL HELPERS
+         ============================================================ */
+      function getVisibleVehicleCards() {
+        var list = document.getElementById('vehicle-list');
+        if (!list) return [];
+        var cards = list.querySelectorAll('.vehicle-card');
+        var visible = [];
+        cards.forEach(function (card) {
+          if (card.style.display !== 'none') visible.push(card);
+        });
+        return visible;
+      }
+
+      function updateCarouselDots() {
+        var dotsWrap = document.getElementById('carousel-dots');
+        var counter = document.getElementById('carousel-counter');
+        var list = document.getElementById('vehicle-list');
+        if (!dotsWrap || !counter || !list) return;
+
+        var visible = getVisibleVehicleCards();
+        dotsWrap.innerHTML = '';
+
+        if (visible.length === 0) {
+          counter.textContent = '0 / 0';
+          return;
+        }
+
+        visible.forEach(function (card, i) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'carousel-dot' + (i === 0 ? ' is-active' : '');
+          dot.setAttribute('aria-label', (i + 1) + '번째 차량 보기');
+          dot.addEventListener('click', function () {
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          });
+          dotsWrap.appendChild(dot);
+        });
+
+        updateCarouselActiveState();
+      }
+
+      function updateCarouselActiveState() {
+        var list = document.getElementById('vehicle-list');
+        var dotsWrap = document.getElementById('carousel-dots');
+        var counter = document.getElementById('carousel-counter');
+        if (!list || !dotsWrap || !counter) return;
+
+        var visible = getVisibleVehicleCards();
+        if (visible.length === 0) {
+          counter.textContent = '0 / 0';
+          return;
+        }
+
+        var listRect = list.getBoundingClientRect();
+        var centerX = listRect.left + listRect.width / 2;
+        var activeIdx = 0;
+        var minDist = Infinity;
+
+        visible.forEach(function (card, idx) {
+          var rect = card.getBoundingClientRect();
+          var cardCenter = rect.left + rect.width / 2;
+          var dist = Math.abs(cardCenter - centerX);
+          if (dist < minDist) {
+            minDist = dist;
+            activeIdx = idx;
+          }
+        });
+
+        var dots = dotsWrap.querySelectorAll('.carousel-dot');
+        dots.forEach(function (dot, i) {
+          if (i === activeIdx) {
+            dot.classList.add('is-active');
+          } else {
+            dot.classList.remove('is-active');
+          }
+        });
+        counter.textContent = (activeIdx + 1) + ' / ' + visible.length;
+      }
+
+      function toggleVehicleLayout() {
+        var list = document.getElementById('vehicle-list');
+        var btn = document.getElementById('btn-vehicle-layout');
+        if (!list || !btn) return;
+        isCarouselMode = !isCarouselMode;
+        if (isCarouselMode) {
+          list.classList.add('is-carousel');
+          btn.textContent = '세로 보기';
+          updateCarouselActiveState();
+        } else {
+          list.classList.remove('is-carousel');
+          btn.textContent = '슬라이드';
+        }
+      }
+
+      /* ============================================================
+         6. VIEW MODE, ACCORDIONS & SCROLL-SPY
+         ============================================================ */
+      function setViewMode(mode, silent) {
+        var safeMode = (mode === 'pc' || mode === 'mobile') ? mode : 'auto';
+        document.body.classList.remove('mode-auto', 'mode-pc', 'mode-mobile');
+        document.body.classList.add('mode-' + safeMode);
+
+        var btns = document.querySelectorAll('.js-mode-btn');
+        btns.forEach(function (btn) {
+          if (btn.getAttribute('data-mode') === safeMode) {
+            btn.classList.add('is-active');
+          } else {
+            btn.classList.remove('is-active');
+          }
+        });
+
+        try {
+          localStorage.setItem(VIEW_MODE_KEY, safeMode);
+        } catch (err) {
+          /* ignore storage errors in sandboxed iframes */
+        }
+
+        requestScrollSpy();
+        if (!silent) {
+          var label = safeMode === 'auto' ? '자동' : (safeMode === 'pc' ? 'PC' : '모바일');
+          showToast(label + ' 화면으로 전환되었습니다.');
+        }
+      }
+
+      function setActiveSection(id) {
+        if (!id) return;
+        lastActiveSectionId = id;
+
+        var accent = ACCENT_COLORS[id] || '#34D399';
+        document.documentElement.style.setProperty('--active-accent', accent);
+
+        var navLinks = document.querySelectorAll('.js-nav-link');
+        navLinks.forEach(function (link) {
+          if (link.getAttribute('data-target') === id) {
+            link.classList.add('is-active');
+          } else {
+            link.classList.remove('is-active');
+          }
+        });
+      }
+
+      function updateProgressAndTopBtn() {
+        var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var docHeight = Math.max(
+          document.body.scrollHeight,
+          document.documentElement.scrollHeight
+        );
+        var scrollable = Math.max(1, docHeight - window.innerHeight);
+        var pct = Math.min(100, Math.max(0, (scrollY / scrollable) * 100));
+
+        var bar = document.getElementById('scroll-progress-fill');
+        if (bar) bar.style.width = pct.toFixed(1) + '%';
+
+        var topBtn = document.getElementById('scroll-top-btn');
+        if (topBtn) {
+          if (isMobileLayout() && scrollY > 360) {
+            topBtn.classList.add('is-visible');
+          } else {
+            topBtn.classList.remove('is-visible');
+          }
+        }
+      }
+
+      function runScrollSpy() {
+        ticking = false;
+        updateProgressAndTopBtn();
+
+        if (Date.now() < scrollLockUntil && lockedTarget) {
+          setActiveSection(lockedTarget);
+          return;
+        }
+
+        var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var docHeight = Math.max(
+          document.body.scrollHeight,
+          document.documentElement.scrollHeight
+        );
+
+        if (scrollY > 40 && window.innerHeight + scrollY >= docHeight - 2) {
+          setActiveSection(SECTION_IDS[SECTION_IDS.length - 1]);
+          return;
+        }
+
+        var mobileHeader = document.querySelector('.mobile-header');
+        var headerOffset = (isMobileLayout() && mobileHeader)
+          ? mobileHeader.offsetHeight + 28
+          : 110;
+
+        var activeId = SECTION_IDS[0];
+        SECTION_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var rect = el.getBoundingClientRect();
+          if (rect.top <= headerOffset) {
+            activeId = id;
+          }
+        });
+
+        setActiveSection(activeId);
+      }
+
+      function requestScrollSpy() {
+        if (ticking) return;
+        ticking = true;
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(runScrollSpy);
+        } else {
+          setTimeout(runScrollSpy, 16);
+        }
+      }
+
+      function scrollToSection(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+
+        if (el.classList.contains('is-collapsed')) {
+          el.classList.remove('is-collapsed');
+          var toggleBtn = el.querySelector('.js-section-toggle');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+
+        lockedTarget = id;
+        scrollLockUntil = Date.now() + 750;
+        setActiveSection(id);
+
+        var mobileHeader = document.querySelector('.mobile-header');
+        var offset = (isMobileLayout() && mobileHeader)
+          ? mobileHeader.offsetHeight + 12
+          : 22;
+        var y = Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || 0) - offset);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+
+      function clearScrollLock() {
+        scrollLockUntil = 0;
+        lockedTarget = '';
+      }
+
+      function toggleAllSections() {
+        allCollapsed = !allCollapsed;
+        var sections = document.querySelectorAll('.update-section');
+        sections.forEach(function (sec) {
+          var btn = sec.querySelector('.js-section-toggle');
+          if (allCollapsed) {
+            sec.classList.add('is-collapsed');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+          } else {
+            sec.classList.remove('is-collapsed');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+        var masterBtn = document.getElementById('btn-collapse-all');
+        if (masterBtn) {
+          masterBtn.textContent = allCollapsed ? '전체 펼치기' : '전체 접기';
+        }
+        requestScrollSpy();
+      }
+
+      /* ============================================================
+         7. LIGHTBOX
+         ============================================================ */
+      function populateLightbox(index) {
+        var item = VEHICLE_ITEMS[index];
+        if (!item) return;
+        currentLightboxIndex = index;
+
+        var img = document.getElementById('lightbox-img');
+        var media = document.getElementById('lightbox-media');
+        var fbModel = document.getElementById('lightbox-fallback-model');
+        var fbLink = document.getElementById('lightbox-fallback-link');
+        var refLink = document.getElementById('lightbox-ref-link');
+        var badge = document.getElementById('lightbox-badge');
+        var title = document.getElementById('lightbox-title');
+        var subname = document.getElementById('lightbox-subname');
+        var meta = document.getElementById('lightbox-meta');
+        var counter = document.getElementById('lightbox-counter');
+        var safeRefUrl = item.refUrl || '#';
+
+        if (fbModel) fbModel.textContent = item.engName + ' (' + item.model + ')';
+        if (fbLink) fbLink.href = safeRefUrl;
+        if (refLink) refLink.href = safeRefUrl;
+
+        if (img && media) {
+          img.alt = item.name + ' (' + item.engName + ')';
+          loadVehicleImage(img, media, index);
+        }
+
+        if (badge) {
+          badge.className = 'vehicle-badge ' + getBadgeClass(item.status);
+          badge.textContent = item.badge;
+        }
+
+        if (title) title.textContent = item.name;
+        if (subname) subname.textContent = item.engName + ' · 스폰 코드: ' + item.model;
+
+        if (meta) {
+          meta.innerHTML =
+            '<div class="vehicle-meta-row">' +
+              '<span class="vehicle-meta-label">가격</span>' +
+              '<div class="vehicle-meta-value">' + buildPriceHtml(item) + '</div>' +
+            '</div>' +
+            '<div class="vehicle-meta-row">' +
+              '<span class="vehicle-meta-label">획득처</span>' +
+              '<span class="vehicle-meta-value">' + escapeHtml(item.source) + '</span>' +
+            '</div>' +
+            '<div class="vehicle-meta-row">' +
+              '<span class="vehicle-meta-label">특징/참고</span>' +
+              '<span class="vehicle-meta-value">' + escapeHtml(item.note) + '</span>' +
+            '</div>';
+        }
+
+        if (counter) {
+          counter.textContent = (index + 1) + ' / ' + VEHICLE_ITEMS.length;
+        }
+      }
+
+      function openLightbox(index) {
+        var box = document.getElementById('vehicle-lightbox');
+        if (!box) return;
+        populateLightbox(index);
+        box.classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        var box = document.getElementById('vehicle-lightbox');
+        if (!box) return;
+        box.classList.remove('is-open');
+      }
+
+      function stepLightbox(delta) {
+        var total = VEHICLE_ITEMS.length;
+        if (total === 0) return;
+        var next = (currentLightboxIndex + delta + total) % total;
+        populateLightbox(next);
+      }
+
+      /* ============================================================
+         8. EVENT BINDING & INIT
+         ============================================================ */
+      function bindEvents() {
+        /* View mode buttons */
+        var modeBtns = document.querySelectorAll('.js-mode-btn');
+        modeBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setViewMode(btn.getAttribute('data-mode'), false);
+          });
+        });
+
+        /* Nav links & Mobile dock buttons */
+        var navLinks = document.querySelectorAll('.js-nav-link');
+        navLinks.forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            e.preventDefault();
+            var target = link.getAttribute('data-target');
+            if (target) scrollToSection(target);
+          });
+        });
+
+        /* Section accordions (active in mobile layout) */
+        var toggleBtns = document.querySelectorAll('.js-section-toggle');
+        toggleBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!isMobileLayout()) return;
+            var sec = btn.closest('.update-section');
+            if (!sec) return;
+            var collapsed = sec.classList.toggle('is-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            requestScrollSpy();
+          });
+        });
+
+        /* Collapse all button */
+        var collapseAllBtn = document.getElementById('btn-collapse-all');
+        if (collapseAllBtn) {
+          collapseAllBtn.addEventListener('click', toggleAllSections);
+        }
+
+        /* Vehicle layout toggle */
+        var vehicleToggleBtn = document.getElementById('btn-vehicle-layout');
+        if (vehicleToggleBtn) {
+          vehicleToggleBtn.addEventListener('click', toggleVehicleLayout);
+        }
+
+        /* Vehicle carousel scroll tracking */
+        var vehicleList = document.getElementById('vehicle-list');
+        if (vehicleList) {
+          vehicleList.addEventListener('scroll', function () {
+            if (isCarouselMode) updateCarouselActiveState();
+          }, { passive: true });
+
+          vehicleList.addEventListener('click', function (e) {
+            if (e.target.closest('.fallback-link')) return;
+            var trigger = e.target.closest('.js-open-lightbox');
+            if (!trigger) return;
+            var idx = parseInt(trigger.getAttribute('data-vehicle-index'), 10);
+            if (!isNaN(idx)) openLightbox(idx);
+          });
+
+          vehicleList.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            if (e.target.closest('.fallback-link')) return;
+            var trigger = e.target.closest('.js-open-lightbox');
+            if (!trigger) return;
+            e.preventDefault();
+            var idx = parseInt(trigger.getAttribute('data-vehicle-index'), 10);
+            if (!isNaN(idx)) openLightbox(idx);
           });
         }
 
-        return { meta, bonuses, vehicles, discountGroups, totalDiscounts, gunVan, challenges };
-      }
-
-      // 상태
-      let currentModel = null;
-      let slideIndex = 0;
-      let slideCount = 0;
-      let allDiscountsOpen = false;
-      let searchTerm = "";
-
-      const $ = (id) => document.getElementById(id);
-
-      function matchesQuery(fields) {
-        if (!searchTerm) return true;
-        return fields.filter(Boolean).join(" ").toLowerCase().includes(searchTerm);
-      }
-
-      function renderMedia(image, tagText, titleText, cls = "slide-media") {
-        const fb = `
-          <div class="media-fallback">
-            <span class="fb-tag">${escapeHtml(tagText || "GTA ONLINE")}</span>
-            <span class="fb-name">${escapeHtml(titleText)}</span>
-          </div>`;
-        if (!image) return `<div class="${cls}">${fb}</div>`;
-        return `
-          <div class="${cls}">
-            <img src="${escapeHtml(image)}" alt="${escapeHtml(titleText)}" loading="lazy" referrerpolicy="no-referrer"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="media-fallback" style="display:none">
-              <span class="fb-tag">${escapeHtml(tagText || "GTA ONLINE")}</span>
-              <span class="fb-name">${escapeHtml(titleText)}</span>
-            </div>
-          </div>`;
-      }
-
-      function renderAll(model, status) {
-        currentModel = model;
-        $("loadingArea").hidden = true;
-        $("errorArea").hidden = true;
-        $("contentArea").hidden = false;
-
-        // 헤더 / 상태
-        $("heroTitle").textContent = model.meta.title || "GTA 온라인 주간 업데이트";
-        const updatedLabel = formatDateLabel(model.meta.updatedAt);
-        $("heroPeriod").textContent = model.meta.period
-          ? `${model.meta.period}${updatedLabel ? " · 갱신: " + updatedLabel : ""}`
-          : (updatedLabel ? `갱신: ${updatedLabel}` : "최신 주간 업데이트");
-        $("mobileUpdated").textContent = updatedLabel ? `갱신 ${updatedLabel}` : "업데이트 완료";
-        $("sideUpdated").textContent = updatedLabel ? `최근 갱신\n${updatedLabel}` : "최근 갱신 확인됨";
-
-        if (model.meta.summary) {
-          $("heroSummary").textContent = model.meta.summary;
-          $("heroSummary").hidden = false;
-        } else {
-          $("heroSummary").hidden = true;
-        }
-
-        const pill = $("statusPill");
-        pill.className = "pill " + (status === "live" ? "live" : status === "cache" ? "cache" : "err");
-        pill.textContent = status === "live" ? "실시간 최신" : status === "cache" ? "오프라인 캐시" : "데이터 확인 필요";
-
-        // 출처
-        const footerSrc = $("footerSource");
-        const firstSrcUrl = safeUrl(model.meta.sourceUrl || (model.meta.sources[0]?.url));
-        if (firstSrcUrl) {
-          footerSrc.innerHTML = `출처: <a href="${escapeHtml(firstSrcUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(model.meta.source || model.meta.sources[0]?.title || firstSrcUrl)}</a>`;
-        } else {
-          footerSrc.textContent = model.meta.source ? `출처: ${model.meta.source}` : "데이터 파일: ./weekly_data.json";
-        }
-        $("footerCache").textContent = status === "cache" ? "저장된 캐시 표시 중" : "로컬 오프라인 캐시 저장됨";
-
-        // 1) 배수 보상
-        const fBonuses = model.bonuses.filter((b) => matchesQuery([b.title, b.multiplier, b.description, b.category]));
-        $("countBonuses").textContent = fBonuses.length;
-        $("statBonuses").textContent = model.bonuses.length;
-        $("bonusesBox").innerHTML = fBonuses.length
-          ? `<div class="grid">${fBonuses.map((b) => `
-              <article class="card">
-                <div class="card-top">
-                  <h3 class="card-title">${escapeHtml(b.title)}</h3>
-                  ${b.multiplier ? `<span class="tag green">${escapeHtml(b.multiplier)}</span>` : ""}
-                </div>
-                ${b.description ? `<p class="card-desc">${escapeHtml(b.description)}</p>` : ""}
-                <div class="card-meta">
-                  <span>${escapeHtml(b.category || "보너스 이벤트")}</span>
-                  ${b.gtaPlus ? `<span class="tag purple">GTA+</span>` : ""}
-                </div>
-              </article>`).join("")}</div>`
-          : `<div class="state-box">표시할 배수 보상 항목이 없습니다.</div>`;
-
-        // 2) 차량 (캐러셀 + 리스트)
-        const fVehicles = model.vehicles.filter((v) => matchesQuery([v.name, v.brand, v.source, v.badge, v.note, v.discount]));
-        $("countVehicles").textContent = fVehicles.length;
-        $("statVehicles").textContent = model.vehicles.length;
-
-        const carouselItems = fVehicles.filter((v) =>
-          v.image || /포디움|경품|전시|HSW/.test(v.badge)
-        ).slice(0, 10);
-        const slides = carouselItems.length ? carouselItems : fVehicles.slice(0, 6);
-        slideCount = slides.length;
-        if (slideIndex >= slideCount) slideIndex = 0;
-
-        if (slides.length) {
-          $("carouselBox").innerHTML = `
-            <div class="carousel" id="vehicleCarousel">
-              <div class="carousel-track" id="carouselTrack">
-                ${slides.map((v) => `
-                  <div class="slide">
-                    <div style="position:relative">
-                      ${renderMedia(v.image, v.source || v.badge || "VEHICLE", v.name, "slide-media")}
-                      <div class="media-overlay">
-                        <div style="display:flex;gap:6px;flex-wrap:wrap">
-                          ${v.badge ? `<span class="tag ${badgeColor(v.badge)}">${escapeHtml(v.badge)}</span>` : ""}
-                          ${v.source ? `<span class="tag dark">${escapeHtml(v.source)}</span>` : ""}
-                        </div>
-                        ${v.discount ? `<span class="tag rose">${escapeHtml(v.discount)}</span>` : ""}
-                      </div>
-                    </div>
-                    <div class="slide-body">
-                      <div class="slide-info">
-                        ${v.brand ? `<div class="slide-brand">${escapeHtml(v.brand)}</div>` : ""}
-                        <div class="slide-name">${escapeHtml(v.name)}</div>
-                        ${v.note ? `<div class="slide-note">${escapeHtml(v.note)}</div>` : ""}
-                      </div>
-                      ${(v.salePrice || v.price) ? `
-                        <div class="slide-price">
-                          ${v.salePrice && v.price ? `<div class="price-orig">${escapeHtml(v.price)}</div>` : ""}
-                          <div class="price-main">${escapeHtml(v.salePrice || v.price)}</div>
-                        </div>` : ""}
-                    </div>
-                  </div>`).join("")}
-              </div>
-              ${slides.length > 1 ? `
-                <button class="carousel-nav prev" type="button" id="carPrev" aria-label="이전 차량">‹</button>
-                <button class="carousel-nav next" type="button" id="carNext" aria-label="다음 차량">›</button>
-                <div class="carousel-footer">
-                  <div class="dots" id="carDots">
-                    ${slides.map((_, i) => `<button class="dot${i === slideIndex ? " active" : ""}" type="button" data-idx="${i}" aria-label="${i + 1}번 차량"></button>`).join("")}
-                  </div>
-                  <div class="carousel-counter" id="carCounter">${slideIndex + 1} / ${slides.length}</div>
-                </div>` : ""}
-            </div>`;
-          bindCarousel();
-        } else {
-          $("carouselBox").innerHTML = "";
-        }
-
-        $("vehiclesBox").innerHTML = fVehicles.length
-          ? `<div class="grid">${fVehicles.map((v) => `
-              <article class="card v-card">
-                <div style="position:relative">
-                  ${renderMedia(v.image, v.badge || v.source, v.name, "v-thumb")}
-                  <div class="media-overlay">
-                    ${v.badge ? `<span class="tag ${badgeColor(v.badge)}">${escapeHtml(v.badge)}</span>` : "<span></span>"}
-                    ${v.discount ? `<span class="tag rose">${escapeHtml(v.discount)}</span>` : ""}
-                  </div>
-                </div>
-                <div class="v-body">
-                  ${v.brand ? `<div class="slide-brand">${escapeHtml(v.brand)}</div>` : ""}
-                  <h3 class="card-title">${escapeHtml(v.name)}</h3>
-                  ${v.note ? `<p class="card-desc">${escapeHtml(v.note)}</p>` : ""}
-                  <div class="card-meta">
-                    <span>${escapeHtml(v.source || "획득처 미기재")}</span>
-                    <strong style="color:var(--accent)">${escapeHtml(v.salePrice || v.price || "")}</strong>
-                  </div>
-                </div>
-              </article>`).join("")}</div>`
-          : `<div class="state-box">표시할 차량 항목이 없습니다.</div>`;
-
-        // 3) 부동산 · 기타 할인 (접이식)
-        const groupEntries = Object.entries(model.discountGroups)
-          .map(([g, items]) => [g, items.filter((it) => matchesQuery([g, it.title, it.discount, it.description]))])
-          .filter(([, items]) => items.length > 0);
-        const filteredDiscountCount = groupEntries.reduce((s, [, items]) => s + items.length, 0);
-        $("countDiscounts").textContent = filteredDiscountCount;
-        $("statDiscounts").textContent = model.totalDiscounts;
-
-        $("discountsBox").innerHTML = groupEntries.length
-          ? groupEntries.map(([g, items], idx) => `
-              <details class="acc" ${(allDiscountsOpen || searchTerm || idx === 0) ? "open" : ""}>
-                <summary>
-                  <span class="acc-left">
-                    <span>${escapeHtml(g)}</span>
-                    <span class="section-count">${items.length}</span>
-                  </span>
-                  <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                </summary>
-                <div class="acc-list">
-                  ${items.map((it) => `
-                    <div class="acc-row">
-                      <div class="acc-row-main">
-                        <div class="acc-row-title">${escapeHtml(it.title)}</div>
-                        ${it.description ? `<div class="acc-row-sub">${escapeHtml(it.description)}</div>` : ""}
-                      </div>
-                      <div class="acc-row-right">
-                        ${it.discount ? `<span class="tag gold">${escapeHtml(it.discount)}</span>` : ""}
-                        ${(it.salePrice || it.price) ? `<span style="font-size:12px;color:var(--muted)">${escapeHtml(it.salePrice || it.price)}</span>` : ""}
-                      </div>
-                    </div>`).join("")}
-                </div>
-              </details>`).join("")
-          : `<div class="state-box">표시할 할인 항목이 없습니다.</div>`;
-
-        // 4) 무기 밴
-        const fGun = model.gunVan.items.filter((it) => matchesQuery([it.title, it.category, it.discount, model.gunVan.location]));
-        $("countGunvan").textContent = fGun.length;
-        $("statGunvan").textContent = model.gunVan.items.length;
-
-        const gvHeader = (model.gunVan.location || model.gunVan.note)
-          ? `<div class="card" style="margin-bottom:10px;background:rgba(96,165,250,0.06);border-color:rgba(96,165,250,0.22)">
-               ${model.gunVan.location ? `<div class="card-title" style="color:var(--blue)">위치: ${escapeHtml(model.gunVan.location)}</div>` : ""}
-               ${model.gunVan.note ? `<p class="card-desc">${escapeHtml(model.gunVan.note)}</p>` : ""}
-             </div>`
-          : "";
-        $("gunvanBox").innerHTML = fGun.length
-          ? gvHeader + `<div class="grid">${fGun.map((it) => `
-              <article class="card">
-                <div class="card-top">
-                  <h3 class="card-title">${escapeHtml(it.title)}</h3>
-                  ${it.discount ? `<span class="tag blue">${escapeHtml(it.discount)}</span>` : ""}
-                </div>
-                <div class="card-meta">
-                  <span>${escapeHtml(it.category)}</span>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    ${it.gtaPlusDiscount ? `<span class="tag purple">GTA+ ${escapeHtml(it.gtaPlusDiscount)}</span>` : ""}
-                    ${it.price ? `<strong style="color:var(--text)">${escapeHtml(it.price)}</strong>` : ""}
-                  </div>
-                </div>
-              </article>`).join("")}</div>`
-          : gvHeader + `<div class="state-box">표시할 무기 밴 항목이 없습니다.</div>`;
-
-        // 5) 주간 도전 & 타임 트라이얼
-        const fChal = model.challenges.filter((c) => matchesQuery([c.kind, c.title, c.reward, c.description]));
-        $("countChallenge").textContent = fChal.length;
-        $("challengeBox").innerHTML = fChal.length
-          ? `<div class="grid">${fChal.map((c) => `
-              <article class="card">
-                <div class="card-top">
-                  <span class="tag gold">${escapeHtml(c.kind)}</span>
-                  ${c.reward ? `<strong style="font-size:13px;color:var(--accent)">${escapeHtml(c.reward)}</strong>` : ""}
-                </div>
-                <h3 class="card-title">${escapeHtml(c.title)}</h3>
-                ${c.description ? `<p class="card-desc">${escapeHtml(c.description)}</p>` : ""}
-              </article>`).join("")}</div>`
-          : `<div class="state-box">표시할 주간 도전 항목이 없습니다.</div>`;
-      }
-
-      function badgeColor(badge) {
-        if (/포디움/.test(badge)) return "gold";
-        if (/경품/.test(badge)) return "green";
-        if (/HSW|폐차장/.test(badge)) return "purple";
-        if (/전시|시승/.test(badge)) return "blue";
-        return "green";
-      }
-
-      // 캐러셀 제어 + 터치 스와이프
-      function bindCarousel() {
-        const track = $("carouselTrack");
-        if (!track || slideCount <= 1) return;
-
-        const go = (idx) => {
-          slideIndex = (idx + slideCount) % slideCount;
-          track.style.transform = `translateX(-${slideIndex * 100}%)`;
-          document.querySelectorAll("#carDots .dot").forEach((d, i) => d.classList.toggle("active", i === slideIndex));
-          const cnt = $("carCounter");
-          if (cnt) cnt.textContent = `${slideIndex + 1} / ${slideCount}`;
-        };
-
-        go(slideIndex);
-        $("carPrev")?.addEventListener("click", () => go(slideIndex - 1));
-        $("carNext")?.addEventListener("click", () => go(slideIndex + 1));
-        document.querySelectorAll("#carDots .dot").forEach((d) => {
-          d.addEventListener("click", () => go(Number(d.dataset.idx)));
+        /* Synchronized search inputs */
+        var searchInputs = document.querySelectorAll('.js-search-input');
+        searchInputs.forEach(function (input) {
+          input.addEventListener('input', function () {
+            var val = input.value;
+            searchInputs.forEach(function (other) {
+              if (other !== input) other.value = val;
+            });
+            applyFilter(val);
+          });
         });
 
-        let startX = 0;
-        let dx = 0;
-        track.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; dx = 0; }, { passive: true });
-        track.addEventListener("touchmove", (e) => { dx = e.touches[0].clientX - startX; }, { passive: true });
-        track.addEventListener("touchend", () => {
-          if (Math.abs(dx) > 42) go(dx < 0 ? slideIndex + 1 : slideIndex - 1);
-          dx = 0;
+        var clearBtns = document.querySelectorAll('.js-search-clear');
+        clearBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            searchInputs.forEach(function (input) {
+              input.value = '';
+            });
+            applyFilter('');
+          });
         });
-      }
 
-      // 데이터 로드 (실시간 → 실패 시 로컬 캐시 폴백)
-      async function loadData(isManual = false) {
-        const btns = [$("mobileRefreshBtn"), $("sideRefreshBtn")];
-        btns.forEach((b) => b?.classList.add("spinning"));
-        try {
-          const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const raw = await res.json();
-          localStorage.setItem(CACHE_KEY, JSON.stringify(raw));
-          renderAll(normalizeData(raw), "live");
-        } catch (err) {
-          const cached = localStorage.getItem(CACHE_KEY);
-          if (cached) {
-            try {
-              renderAll(normalizeData(JSON.parse(cached)), "cache");
-              return;
-            } catch (_) {}
+        /* Refresh button */
+        var refreshBtns = document.querySelectorAll('.js-refresh-btn');
+        refreshBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            fetchWeeklyData(true);
+          });
+        });
+
+        /* iPhone 홈 화면 웹앱 백그라운드 복귀 시 5분 경과 시 자동 새로고침 */
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && Date.now() - lastFetchTimestamp > AUTO_REFRESH_INTERVAL_MS) {
+            fetchWeeklyData(false);
           }
-          $("loadingArea").hidden = true;
-          $("contentArea").hidden = true;
-          $("statusPill").className = "pill err";
-          $("statusPill").textContent = "연결 실패";
-          $("errorArea").hidden = false;
-          $("errorArea").innerHTML = `
-            <div class="state-box">
-              <strong>weekly_data.json을 불러오지 못했습니다.</strong>
-              저장소 루트에 <code>weekly_data.json</code> 파일이 생성되었는지, JSON 형식이 올바른지 확인해 주세요. (${escapeHtml(err.message)})
-              ${isManual ? "<br/>잠시 후 다시 시도해 보세요." : ""}
-            </div>`;
-        } finally {
-          btns.forEach((b) => b?.classList.remove("spinning"));
-        }
-      }
-
-      // Scroll-spy (PC 사이드바 + 모바일 도크 동기화)
-      function setupScrollSpy() {
-        const sections = Array.from(document.querySelectorAll("section.block"));
-        const navLinks = Array.from(document.querySelectorAll(".nav-item[data-spy]"));
-        const setActive = (id) => {
-          navLinks.forEach((el) => el.classList.toggle("active", el.dataset.spy === id));
-        };
-
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries) => {
-            const visible = entries
-              .filter((e) => e.isIntersecting)
-              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-            if (visible.length) setActive(visible[0].target.id);
-          }, { rootMargin: "-15% 0px -65% 0px", threshold: [0.05, 0.25, 0.5] });
-          sections.forEach((sec) => observer.observe(sec));
-        }
-
-        navLinks.forEach((el) => {
-          el.addEventListener("click", () => setActive(el.dataset.spy));
         });
+
+        /* Scroll to top button */
+        var scrollTopBtn = document.getElementById('scroll-top-btn');
+        if (scrollTopBtn) {
+          scrollTopBtn.addEventListener('click', function () {
+            lockedTarget = 'sec-bonus';
+            scrollLockUntil = Date.now() + 700;
+            setActiveSection('sec-bonus');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        /* Lightbox controls */
+        var lb = document.getElementById('vehicle-lightbox');
+        var lbClose = document.getElementById('lightbox-close');
+        var lbPrev = document.getElementById('lightbox-prev');
+        var lbNext = document.getElementById('lightbox-next');
+
+        if (lbClose) lbClose.addEventListener('click', closeLightbox);
+        if (lbPrev) lbPrev.addEventListener('click', function () { stepLightbox(-1); });
+        if (lbNext) lbNext.addEventListener('click', function () { stepLightbox(1); });
+        if (lb) {
+          lb.addEventListener('click', function (e) {
+            if (e.target === lb) closeLightbox();
+          });
+        }
+
+        /* Keyboard navigation */
+        window.addEventListener('keydown', function (e) {
+          var isOpen = lb && lb.classList.contains('is-open');
+          if (isOpen) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') stepLightbox(-1);
+            if (e.key === 'ArrowRight') stepLightbox(1);
+            return;
+          }
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp' || e.key === ' ') {
+            clearScrollLock();
+          }
+        });
+
+        /* Release scroll lock immediately on manual user interaction */
+        window.addEventListener('wheel', clearScrollLock, { passive: true });
+        window.addEventListener('touchstart', clearScrollLock, { passive: true });
+        window.addEventListener('pointerdown', clearScrollLock, { passive: true });
+
+        /* Scroll & resize tracking */
+        window.addEventListener('scroll', requestScrollSpy, { passive: true });
+        window.addEventListener('resize', requestScrollSpy, { passive: true });
       }
 
-      // 이벤트 바인딩
-      $("mobileRefreshBtn")?.addEventListener("click", () => loadData(true));
-      $("sideRefreshBtn")?.addEventListener("click", () => loadData(true));
+      /* 기존 서비스 워커(sw.js) 및 구버전 캐시 자동 해제 (UI 변경 없음) */
+      function cleanupLegacyServiceWorker() {
+        try {
+          if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (reg) {
+                reg.unregister().catch(function () {});
+              });
+            }).catch(function () {});
+          }
+          if (typeof window !== 'undefined' && 'caches' in window && window.caches && window.caches.keys) {
+            window.caches.keys().then(function (keys) {
+              keys.forEach(function (key) {
+                window.caches.delete(key).catch(function () {});
+              });
+            }).catch(function () {});
+          }
+        } catch (err) {
+          /* ignore cleanup errors */
+        }
+      }
 
-      const searchInput = $("searchInput");
-      const searchClear = $("searchClear");
-      searchInput?.addEventListener("input", () => {
-        searchTerm = searchInput.value.trim().toLowerCase();
-        searchClear.classList.toggle("show", Boolean(searchTerm));
-        if (currentModel) renderAll(currentModel, $("statusPill").classList.contains("cache") ? "cache" : "live");
-      });
-      searchClear?.addEventListener("click", () => {
-        searchInput.value = "";
-        searchTerm = "";
-        searchClear.classList.remove("show");
-        if (currentModel) renderAll(currentModel, $("statusPill").classList.contains("cache") ? "cache" : "live");
-      });
+      function init() {
+        try {
+          cleanupLegacyServiceWorker();
+          setupIosWebAppAssets();
+          var savedMode = 'auto';
+          try {
+            var stored = localStorage.getItem(VIEW_MODE_KEY);
+            if (stored === 'pc' || stored === 'mobile' || stored === 'auto') {
+              savedMode = stored;
+            }
+          } catch (err) {
+            /* ignore storage restrictions */
+          }
+          setViewMode(savedMode, true);
+          renderAllSections();
+          applyFilter('');
+          bindEvents();
+          setActiveSection(lastActiveSectionId);
+          runScrollSpy();
+          /* 화면 즉시 렌더 후 최신 weekly_data.json 비동기 반영 */
+          fetchWeeklyData(false);
+        } catch (err) {
+          console.error('초기화 오류:', err);
+          showToast('초기화 중 오류가 발생했습니다.');
+        }
+      }
 
-      $("toggleAllBtn")?.addEventListener("click", () => {
-        allDiscountsOpen = !allDiscountsOpen;
-        document.querySelectorAll("details.acc").forEach((d) => { d.open = allDiscountsOpen; });
-        $("toggleAllBtn").textContent = allDiscountsOpen ? "할인 모두 접기" : "할인 모두 펼치기";
-      });
-
-      setupPWA();
-      setupScrollSpy();
-      loadData(false);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
