@@ -572,7 +572,8 @@ def parse_with_source_fallback(
    - searchName: GTA 위키 이미지 검색용 정확한 영문 차명(예: "Pfister Growler").
    - name: 차량 이름(영문 차명 유지 권장, 필요시 괄호 한글 병기).
 3. propertyDiscounts: 부동산/건물/사업장/차고/리노베이션 할인만 포함.
-4. otherDiscounts: 부동산·차량·무기 밴을 제외한 기타 할인만 포함(예: HSW 업그레이드, 의상, 개조 등).
+4. otherDiscounts: 부동산·차량·무기 밴을 제외한 기타 할인만 포함(예: HSW 업그레이드, 의상, 개조 등). 제조사+모델명 형태의 차량 이름은 가격 정보가 없어도 반드시 vehicles에 넣고 otherDiscounts에 넣지 마세요.
+- period는 기사 발행일이 아니라 원문 본문에 적힌 실제 이벤트 기간 기준으로 작성하세요.
 5. gunVan: 무기 밴 품목만 최대 6개까지만 포함.
 6. weeklyChallenge: 주간 도전 목표 1건(title, description, reward).
 
@@ -641,7 +642,8 @@ def parse_with_gemini_search_fallback(
 1. bonusPayouts: 배수 보상(2X, 3X, 4X 등).
 2. vehicles: 할인 차량, 포디움 차량, 수상 차량, 시승/전시장 차량 등 모든 차량(searchName은 영문 차명).
 3. propertyDiscounts: 부동산/사업장/차고/리노베이션 할인만 포함.
-4. otherDiscounts: 부동산·차량·무기 밴 제외 기타 할인만 포함(HSW 업그레이드 등).
+4. otherDiscounts: 부동산·차량·무기 밴 제외 기타 할인만 포함(HSW 업그레이드 등). 제조사+모델명 형태의 차량 이름은 가격 정보가 없어도 반드시 vehicles에 넣고 otherDiscounts에 넣지 마세요.
+- period는 기사 발행일이 아니라 원문 본문에 적힌 실제 이벤트 기간 기준으로 작성하세요.
 5. gunVan: 무기 밴 품목만 최대 6개까지만 포함.
 6. weeklyChallenge: 주간 도전 목표 1건(title, description, reward).
 
@@ -784,7 +786,6 @@ def lookup_gta_wiki_images(name: str) -> list[str]:
             pass
 
     return urls[:3]
-
 
 def normalize_data(parsed: dict, source_name: str, source_url: str) -> dict:
     bonus_payouts = [

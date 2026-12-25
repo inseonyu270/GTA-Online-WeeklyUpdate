@@ -2474,21 +2474,331 @@
         }
       }
 
+      function formatUsd(val) {
+        if (typeof val === 'number' && !isNaN(val) && val > 0) {
+          return '$' + Math.round(val).toLocaleString('en-US');
+        }
+        if (typeof val === 'string') {
+          var trimmed = val.trim();
+          if (!trimmed) return '';
+          if (/^\d+$/.test(trimmed)) {
+            var n = parseInt(trimmed, 10);
+            return n > 0 ? ('$' + n.toLocaleString('en-US')) : '';
+          }
+          return trimmed;
+        }
+        return '';
+      }
+
+      function pickArray(obj, keys) {
+        for (var i = 0; i < keys.length; i++) {
+          var val = obj[keys[i]];
+          if (Array.isArray(val)) return val;
+          if (val && typeof val === 'object') return [val];
+        }
+        return [];
+      }
+
+      function extractShortEventTitle(weekTitle) {
+        var s = String(weekTitle || '').trim();
+        if (!s) return '주간 업데이트';
+        var paren = s.match(/\(([^)]+)\)/);
+        if (paren && paren[1]) return paren[1].trim();
+        var stripped = s.replace(/^GTA\s*(?:5|V)?\s*(?:온라인|Online)?\s*주간\s*업데이트\s*/i, '').trim();
+        return stripped || '주간 업데이트';
+      }
+
+      function inferVehicleSource(item) {
+        if (item.source) return String(item.source).trim();
+        var note = String(item.note || '');
+        if (/카지노|casino/i.test(note)) return '다이아몬드 카지노';
+        if (/LS\s*Car\s*Meet|자동차\s*모임/i.test(note)) return 'LS 자동차 모임';
+        if (/럭셔리\s*오토|luxury\s*autos/i.test(note)) return '럭셔리 오토 전시장';
+        if (/시몬|simeon|pdm/i.test(note)) return '시몬 전시장';
+        if (/HSW/i.test(note)) return 'HSW 프리미엄 시승';
+        if (/southern\s*san\s*andreas|남부\s*산/i.test(note)) return '남부 산 안드레아스';
+        if (/legendary|레전더리/i.test(note)) return '레전더리 모터스포츠';
+        if (/warstock|워스톡/i.test(note)) return '워스톡';
+        var tag = String(item.tag || '').trim();
+        if (tag === '할인') return '게임 내 상점';
+        return tag || String(item.category || '').trim() || '-';
+      }
+
+      function isBadVehicleImageUrl(url) {
+        var low = String(url || '').toLowerCase().split('/revision/')[0];
+        return /(-logo|_logo|logo\.|website|emblem|-icon|_icon)/.test(low);
+      }
+
+      function buildVehicleImgs(item) {
+        var list = [];
+        var seen = {};
+        function pushEntry(entry, defaultLabel) {
+          if (!entry) return;
+          var url = '';
+          var label = defaultLabel || 'GTA Wiki';
+          var fit = 'contain';
+          if (typeof entry === 'string') {
+            url = entry.trim();
+          } else if (typeof entry === 'object' && entry.url) {
+            url = String(entry.url).trim();
+            label = entry.label || label;
+            fit = entry.fit || 'contain';
+          }
+          if (!url || !/^https?:\/\//i.test(url) || isBadVehicleImageUrl(url) || seen[url]) return;
+          seen[url] = true;
+          list.push({ url: url, label: label, fit: fit });
+        }
+
+        if (Array.isArray(item.imgs)) {
+          item.imgs.forEach(function (e) { pushEntry(e, 'CDN'); });
+        }
+        if (item.image) {
+          pushEntry(item.image, 'GTA Wiki');
+        }
+        if (Array.isArray(item.fallbacks)) {
+          item.fallbacks.forEach(function (e) { pushEntry(e, 'GTA Wiki'); });
+        }
+        return list;
+      }
+
+      function normalizeVehicle(v) {
+        if (!v || typeof v !== 'object') return null;
+        var name = String(v.name || '').trim();
+        if (!name) return null;
+
+        var tag = String(v.tag || '').trim();
+        var disc = Number(v.discountPercent);
+        if (isNaN(disc) || disc < 0) disc = 0;
+        disc = Math.min(100, Math.round(disc));
+
+        var rawOrig = v.originalPrice;
+        var rawSale = v.salePrice;
+        var origNum = (typeof rawOrig === 'number')
+          ? rawOrig
+          : (/^\d+$/.test(String(rawOrig || '').trim()) ? parseInt(rawOrig, 10) : NaN);
+        var saleNum = (typeof rawSale === 'number')
+          ? rawSale
+          : (/^\d+$/.test(String(rawSale || '').trim()) ? parseInt(rawSale, 10) : NaN);
+
+        if (!isNaN(origNum) && origNum > 0 && (isNaN(saleNum) || saleNum === 0) && disc > 0 && disc < 100) {
+          saleNum = Math.round(origNum * (100 - disc) / 100);
+        }
+
+        var status = String(v.status || '').trim();
+        if (!status) {
+          if (tag === '무료' || (disc === 100 && tag !== '포디움' && tag !== '수상 차량')) {
+            status = 'free';
+          } else if (tag === '포디움') {
+            status = 'podium';
+          } else if (tag === '수상 차량' || tag === '경품') {
+            status = 'prize';
+          } else if (disc > 0 || tag === '할인') {
+            status = 'sale';
+          } else {
+            status = 'podium';
+          }
+        }
+
+        var badge = String(v.badge || '').trim();
+        if (!badge) {
+          if (status === 'sale' && disc > 0) badge = disc + '% 할인';
+          else if (tag) badge = tag;
+          else if (status === 'free') badge = '무료';
+          else badge = '차량';
+        }
+
+        var originalPrice = !isNaN(origNum)
+          ? (origNum > 0 ? formatUsd(origNum) : '')
+          : formatUsd(rawOrig);
+
+        var salePrice = '';
+        if (typeof rawSale === 'string' && rawSale.trim() && !/^\d+$/.test(rawSale.trim())) {
+          salePrice = rawSale.trim();
+        } else if (!isNaN(saleNum) && saleNum > 0) {
+          salePrice = formatUsd(saleNum);
+        } else if (status === 'free') {
+          salePrice = '무료';
+        } else if (status === 'podium') {
+          salePrice = '포디움 경품';
+        } else if (status === 'prize') {
+          salePrice = '경품 보상';
+        } else if (disc === 100) {
+          salePrice = '무료';
+        } else if (originalPrice) {
+          salePrice = originalPrice;
+          originalPrice = '';
+        } else {
+          salePrice = '게임 내 확인';
+        }
+
+        if (originalPrice && originalPrice === salePrice) {
+          originalPrice = '';
+        }
+
+        var discountBadge = String(v.discountBadge || '').trim();
+        if (!discountBadge) {
+          if (status === 'free') discountBadge = 'FREE';
+          else if (status === 'sale' && disc > 0) discountBadge = '-' + disc + '%';
+        }
+
+        var engName = String(v.engName || v.brand || '').trim();
+        var hasSpawnCode = Boolean(v.model);
+        var model = String(v.model || v.category || '').trim();
+        var rawRef = String(v.refUrl || v.link || '').trim();
+        var refUrl = /^https?:\/\//i.test(rawRef)
+          ? rawRef
+          : ('https://gta.fandom.com/wiki/Special:Search?query=' + encodeURIComponent(name));
+
+        return {
+          name: name,
+          engName: engName,
+          model: model,
+          hasSpawnCode: hasSpawnCode,
+          status: status,
+          badge: badge,
+          originalPrice: originalPrice,
+          salePrice: salePrice,
+          discountBadge: discountBadge,
+          source: inferVehicleSource(v),
+          note: String(v.note || '').trim() || '-',
+          refUrl: refUrl,
+          imgs: buildVehicleImgs(v)
+        };
+      }
+
+      function normalizeDiscountList(rawList, defaultTag) {
+        return rawList.map(function (d) {
+          if (!d || typeof d !== 'object') return null;
+          var name = String(d.name || d.title || '').trim();
+          if (!name) return null;
+          var disc = Number(d.discountPercent);
+          if (isNaN(disc) || disc < 0) disc = 0;
+          disc = Math.min(100, Math.round(disc));
+
+          var badge = String(d.badge || '').trim();
+          if (!badge) {
+            if (disc === 100) badge = '무료';
+            else if (disc > 0) badge = disc + '%';
+            else badge = '할인';
+          }
+
+          var desc = String(d.desc || d.note || '').trim();
+          var tag = String(d.tag || '').trim();
+          if (!tag) {
+            if (defaultTag === '기타' && /hsw|업그레이드|개조|튜닝/i.test(name + ' ' + desc)) {
+              tag = '업그레이드';
+            } else {
+              tag = defaultTag;
+            }
+          }
+
+          var orig = formatUsd(d.originalPrice);
+          var sale = formatUsd(d.salePrice);
+          if (orig && orig === sale) orig = '';
+
+          return {
+            badge: badge,
+            name: name,
+            tag: tag,
+            desc: desc,
+            originalPrice: orig,
+            salePrice: sale
+          };
+        }).filter(Boolean);
+      }
+
       function applyRemoteData(payload) {
         if (!payload || typeof payload !== 'object') return false;
-        if (!Array.isArray(payload.bonuses) || !Array.isArray(payload.vehicles)) return false;
+        var root = (payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data))
+          ? payload.data
+          : payload;
 
-        BONUS_ITEMS = payload.bonuses;
-        VEHICLE_ITEMS = payload.vehicles;
-        propertyDiscounts = Array.isArray(payload.propertyDiscounts) ? payload.propertyDiscounts : [];
-        otherDiscounts = Array.isArray(payload.otherDiscounts) ? payload.otherDiscounts : [];
-        GUNVAN_ITEMS = Array.isArray(payload.gunvan) ? payload.gunvan : [];
-        CHALLENGE_ITEMS = Array.isArray(payload.challenges) ? payload.challenges : [];
+        var hasAnySectionKey = (
+          'bonusPayouts' in root || 'bonuses' in root || 'bonus_payouts' in root ||
+          'vehicles' in root ||
+          'propertyDiscounts' in root || 'property_discounts' in root ||
+          'otherDiscounts' in root || 'other_discounts' in root ||
+          'gunVan' in root || 'gunvan' in root || 'gun_van' in root ||
+          'weeklyChallenge' in root || 'challenges' in root || 'weekly_challenge' in root
+        );
+        if (!hasAnySectionKey) return false;
 
-        /* 새 차량 목록이 반영될 수 있도록 이미지 캐시 초기화 */
+        BONUS_ITEMS = pickArray(root, ['bonusPayouts', 'bonus_payouts', 'bonuses']).map(function (b) {
+          if (!b || typeof b !== 'object') return null;
+          var title = String(b.title || b.name || '').trim();
+          if (!title) return null;
+          return {
+            badge: String(b.badge || b.multiplier || 'BONUS').trim(),
+            title: title,
+            desc: String(b.desc || b.note || '').trim()
+          };
+        }).filter(Boolean);
+
+        VEHICLE_ITEMS = pickArray(root, ['vehicles']).map(normalizeVehicle).filter(Boolean);
+
+        propertyDiscounts = normalizeDiscountList(
+          pickArray(root, ['propertyDiscounts', 'property_discounts']),
+          '부동산'
+        );
+
+        otherDiscounts = normalizeDiscountList(
+          pickArray(root, ['otherDiscounts', 'other_discounts']),
+          '기타'
+        );
+
+        GUNVAN_ITEMS = pickArray(root, ['gunVan', 'gunvan', 'gun_van']).map(function (g) {
+          if (!g || typeof g !== 'object') return null;
+          var name = String(g.name || g.title || '').trim();
+          if (!name) return null;
+          var disc = Number(g.discountPercent);
+          if (isNaN(disc) || disc < 0) disc = 0;
+          disc = Math.min(100, Math.round(disc));
+          var note = String(g.desc || g.note || '').trim();
+
+          var kind = String(g.kind || '').trim();
+          if (!kind) {
+            if (disc === 100) kind = 'free';
+            else if (/gta\+/i.test(note) && disc === 0) kind = 'plus';
+            else kind = 'sale';
+          }
+
+          var badge = String(g.badge || '').trim();
+          if (!badge) {
+            if (disc === 100) badge = '무료';
+            else if (disc > 0) badge = disc + '%';
+            else badge = '판매';
+          }
+
+          var tag = String(g.tag || '').trim();
+          if (!tag) {
+            if (/gta\+/i.test(note) && /무료/.test(note)) tag = 'GTA+ 무료';
+            else if (disc === 100) tag = '무료';
+            else tag = '무기 밴';
+          }
+
+          return {
+            kind: kind,
+            badge: badge,
+            name: name,
+            tag: tag,
+            desc: note
+          };
+        }).filter(Boolean);
+
+        CHALLENGE_ITEMS = pickArray(root, ['weeklyChallenge', 'weekly_challenge', 'challenges']).map(function (c) {
+          if (!c || typeof c !== 'object') return null;
+          var title = String(c.title || c.name || '').trim();
+          var desc = String(c.desc || c.description || c.note || '').trim();
+          if (!title && !desc) return null;
+          return {
+            badge: String(c.badge || c.reward || '도전').trim(),
+            title: title || '주간 도전',
+            desc: desc
+          };
+        }).filter(Boolean);
+
         resolvedImgMap = {};
 
-        /* SECTIONS 참조 및 카운트 재동기화 */
         SECTIONS.forEach(function (sec) {
           if (sec.id === 'sec-bonus') sec.items = BONUS_ITEMS;
           if (sec.id === 'sec-vehicle') sec.items = VEHICLE_ITEMS;
@@ -2499,28 +2809,34 @@
           TOTAL_COUNTS[sec.id] = sec.items.length;
         });
 
-        /* 상단 기간 / 이벤트 메타 UI 갱신 */
-        if (payload.meta && typeof payload.meta === 'object') {
-          var badgeTextEl = document.getElementById('event-badge-text');
-          var periodPcEl = document.getElementById('period-pc');
-          var periodMobileEl = document.getElementById('period-mobile');
-          var introSubEl = document.getElementById('intro-sub-pc');
-          var updatedEl = document.getElementById('updated-time-pc');
+        var meta = (root.meta && typeof root.meta === 'object') ? root.meta : {};
+        var eventTitle = meta.eventTitle || extractShortEventTitle(root.weekTitle);
+        var period = meta.period || String(root.period || '').trim();
+        var periodLong = meta.periodLong || (
+          (period ? period + ' ' : '') +
+          (eventTitle ? eventTitle + ' ' : '') +
+          '(배수 보상 · 차량 · 부동산 할인 · 기타 할인 · 무기 밴 · 주간 도전)'
+        );
+        var updatedAt = meta.updatedAt || String(root.updatedAt || '').trim();
 
-          if (badgeTextEl && payload.meta.eventTitle) badgeTextEl.textContent = payload.meta.eventTitle;
-          if (periodPcEl && payload.meta.period) periodPcEl.textContent = payload.meta.period;
-          if (periodMobileEl && payload.meta.period) {
-            var shortTitle = payload.meta.eventTitle ? (' · ' + payload.meta.eventTitle) : '';
-            periodMobileEl.textContent = payload.meta.period + shortTitle;
-          }
-          if (introSubEl && payload.meta.periodLong) introSubEl.textContent = payload.meta.periodLong;
+        var badgeTextEl = document.getElementById('event-badge-text');
+        var periodPcEl = document.getElementById('period-pc');
+        var periodMobileEl = document.getElementById('period-mobile');
+        var introSubEl = document.getElementById('intro-sub-pc');
+        var updatedEl = document.getElementById('updated-time-pc');
 
-          var formatted = formatKoreanTimestamp(payload.meta.updatedAt);
-          if (updatedEl) {
-            updatedEl.textContent = formatted
-              ? ('자동 갱신: ' + formatted)
-              : '자동 갱신: 최신 JSON';
-          }
+        if (badgeTextEl && eventTitle) badgeTextEl.textContent = eventTitle;
+        if (periodPcEl && period) periodPcEl.textContent = period;
+        if (periodMobileEl && period) {
+          periodMobileEl.textContent = period + (eventTitle ? (' · ' + eventTitle) : '');
+        }
+        if (introSubEl && periodLong) introSubEl.textContent = periodLong;
+
+        var formatted = formatKoreanTimestamp(updatedAt);
+        if (updatedEl) {
+          updatedEl.textContent = formatted
+            ? ('자동 갱신: ' + formatted)
+            : '자동 갱신: 최신 JSON';
         }
 
         lastDataSourceLabel = 'weekly_data.json';
@@ -2555,9 +2871,20 @@
         fetch(cacheBustUrl, { cache: 'no-store' })
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
+            return res.text();
           })
-          .then(function (json) {
+          .then(function (rawText) {
+            var trimmed = String(rawText || '').trim();
+            if (trimmed.charAt(0) === '<') {
+              throw new Error('JSON 대신 HTML 응답 반환 (404/경로 오류)');
+            }
+            var json;
+            try {
+              json = JSON.parse(trimmed);
+            } catch (parseErr) {
+              console.error('JSON 파싱 실패 원본(앞 300자):', trimmed.slice(0, 300));
+              throw new Error('JSON 문법 오류');
+            }
             var applied = applyRemoteData(json);
             if (!applied) throw new Error('JSON 형식 불일치');
             lastFetchTimestamp = Date.now();
@@ -2636,9 +2963,14 @@
       /* Ordered multi-CDN loader with cache and per-source fit control */
       function loadVehicleImage(imgEl, mediaEl, vehicleIdx) {
         var item = VEHICLE_ITEMS[vehicleIdx];
+        var fbDescEl = mediaEl ? mediaEl.querySelector('.fallback-desc') : null;
         if (!imgEl || !mediaEl || !item || !Array.isArray(item.imgs) || item.imgs.length === 0) {
+          if (fbDescEl) fbDescEl.textContent = '등록된 차량 사진이 없습니다.';
           if (mediaEl) mediaEl.classList.add('is-img-failed');
           return;
+        }
+        if (fbDescEl) {
+          fbDescEl.textContent = '외부 이미지 서버가 현재 환경에서 차단되어 사진을 불러오지 못했습니다.';
         }
 
         var token = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
@@ -2743,13 +3075,15 @@
         VEHICLE_ITEMS.forEach(function (v, idx) {
           var badgeClass = getBadgeClass(v.status);
           var safeRefUrl = v.refUrl || '#';
+          var modelLabel = v.model ? (v.engName ? (v.engName + ' (' + v.model + ')') : v.model) : (v.engName || v.name);
+          var subLabel = [v.engName, v.model].filter(Boolean).join(' · ');
           var q = [v.name, v.engName, v.model, v.badge, v.discountBadge, v.originalPrice, v.salePrice, v.source, v.note, '차량'].join(' ').toLowerCase();
           html.push(
             '<article class="vehicle-card js-filter-item" data-vehicle-index="' + idx + '" data-search="' + escapeHtml(q) + '">' +
               '<div class="vehicle-media js-open-lightbox" data-vehicle-index="' + idx + '" role="button" tabindex="0" aria-label="' + escapeHtml(v.name) + ' 사진 크게 보기">' +
-                '<img class="js-vehicle-img" data-vehicle-index="' + idx + '" alt="' + escapeHtml(v.name + ' (' + v.engName + ')') + '" loading="eager" decoding="async" referrerpolicy="no-referrer">' +
+                '<img class="js-vehicle-img" data-vehicle-index="' + idx + '" alt="' + escapeHtml(v.name) + '" loading="eager" decoding="async" referrerpolicy="no-referrer">' +
                 '<div class="vehicle-img-fallback">' +
-                  '<span class="fallback-model">' + escapeHtml(v.engName + ' (' + v.model + ')') + '</span>' +
+                  '<span class="fallback-model">' + escapeHtml(modelLabel) + '</span>' +
                   '<span class="fallback-desc">외부 이미지 서버가 현재 환경에서 차단되어 사진을 불러오지 못했습니다.</span>' +
                   '<a class="fallback-link js-stop-prop" href="' + escapeHtml(safeRefUrl) + '" target="_blank" rel="noopener noreferrer">공식 차량 사진 보기 ↗</a>' +
                 '</div>' +
@@ -2762,7 +3096,7 @@
               '<div class="vehicle-body">' +
                 '<div class="vehicle-head">' +
                   '<h4 class="vehicle-name">' + escapeHtml(v.name) + '</h4>' +
-                  '<p class="vehicle-subname">' + escapeHtml(v.engName) + ' · ' + escapeHtml(v.model) + '</p>' +
+                  (subLabel ? '<p class="vehicle-subname">' + escapeHtml(subLabel) + '</p>' : '') +
                 '</div>' +
                 '<div class="vehicle-meta-list">' +
                   '<div class="vehicle-meta-row">' +
@@ -3317,12 +3651,15 @@
         var counter = document.getElementById('lightbox-counter');
         var safeRefUrl = item.refUrl || '#';
 
-        if (fbModel) fbModel.textContent = item.engName + ' (' + item.model + ')';
+        var fbModelLabel = item.model
+          ? (item.engName ? (item.engName + ' (' + item.model + ')') : item.model)
+          : (item.engName || item.name);
+        if (fbModel) fbModel.textContent = fbModelLabel;
         if (fbLink) fbLink.href = safeRefUrl;
         if (refLink) refLink.href = safeRefUrl;
 
         if (img && media) {
-          img.alt = item.name + ' (' + item.engName + ')';
+          img.alt = item.name;
           loadVehicleImage(img, media, index);
         }
 
@@ -3332,7 +3669,14 @@
         }
 
         if (title) title.textContent = item.name;
-        if (subname) subname.textContent = item.engName + ' · 스폰 코드: ' + item.model;
+        if (subname) {
+          var subParts = [];
+          if (item.engName) subParts.push(item.engName);
+          if (item.model) {
+            subParts.push(item.hasSpawnCode ? ('스폰 코드: ' + item.model) : item.model);
+          }
+          subname.textContent = subParts.join(' · ');
+        }
 
         if (meta) {
           meta.innerHTML =
