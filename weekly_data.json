@@ -111,7 +111,7 @@
       "discountPercent": 0,
       "originalPrice": 2650000,
       "salePrice": 2650000,
-      "image": "https://static.wikia.nocookie.net/gtawiki/images/f/fa/LegendaryMotorsport-GTAV-Logo.png/revision/latest/scale-to-width-down/800?cb=20200816134755",
+      "image": "",
       "fallbacks": [],
       "note": "럭셔리 오토 전시장",
       "link": ""
@@ -219,6 +219,97 @@
       "fallbacks": [],
       "note": "시승 차량 / 30% 할인",
       "link": ""
+    },
+    {
+      "name": "Classique Broadway",
+      "brand": "Classique",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
+    },
+    {
+      "name": "Declasse Drift Yosemite",
+      "brand": "Declasse",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
+    },
+    {
+      "name": "Declasse Tulip M-100",
+      "brand": "Declasse",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
+    },
+    {
+      "name": "Grotti Turismo Classic",
+      "brand": "Grotti",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
+    },
+    {
+      "name": "Invetero Coquette D1",
+      "brand": "Invetero",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
+    },
+    {
+      "name": "Vapid Trophy Truck",
+      "brand": "Vapid",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
+    },
+    {
+      "name": "Vapid Winky",
+      "brand": "Vapid",
+      "category": "",
+      "tag": "할인",
+      "discountPercent": 30,
+      "originalPrice": 0,
+      "salePrice": 0,
+      "image": "",
+      "fallbacks": [],
+      "note": "30% 할인",
+      "link": ""
     }
   ],
   "propertyDiscounts": [
@@ -233,41 +324,6 @@
       "name": "HSW Upgrades",
       "discountPercent": 40,
       "note": "하오 스페셜 웍스 업그레이드"
-    },
-    {
-      "name": "Classique Broadway",
-      "discountPercent": 30,
-      "note": ""
-    },
-    {
-      "name": "Declasse Drift Yosemite",
-      "discountPercent": 30,
-      "note": ""
-    },
-    {
-      "name": "Declasse Tulip M-100",
-      "discountPercent": 30,
-      "note": ""
-    },
-    {
-      "name": "Grotti Turismo Classic",
-      "discountPercent": 30,
-      "note": ""
-    },
-    {
-      "name": "Invetero Coquette D1",
-      "discountPercent": 30,
-      "note": ""
-    },
-    {
-      "name": "Vapid Trophy Truck",
-      "discountPercent": 30,
-      "note": ""
-    },
-    {
-      "name": "Vapid Winky",
-      "discountPercent": 30,
-      "note": ""
     }
   ],
   "gunVan": [
