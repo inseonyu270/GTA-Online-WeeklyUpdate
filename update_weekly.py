@@ -700,6 +700,27 @@ def to_int(value) -> int:
     return int(digits) if digits else 0
 
 
+def _is_valid_vehicle_thumb(url: str, title: str = "") -> bool:
+    if not url or not url.startswith("https://"):
+        return False
+    low_url = url.lower().split("/revision/")[0]
+    bad_url_markers = ("-logo", "_logo", "logo.", "website", "emblem", "-icon", "_icon")
+    if any(m in low_url for m in bad_url_markers):
+        return False
+    low_title = title.lower()
+    bad_title_markers = (
+        "legendary motorsport",
+        "southern san andreas",
+        "warstock",
+        "benny's",
+        "list of",
+        "category:",
+    )
+    if any(m in low_title for m in bad_title_markers):
+        return False
+    return True
+
+
 def lookup_gta_wiki_images(name: str) -> list[str]:
     clean = re.sub(r"\(.*?\)", "", str(name or "")).strip()
     if len(clean) < 2:
@@ -725,16 +746,19 @@ def lookup_gta_wiki_images(name: str) -> list[str]:
             )
             data = json.loads(http_get_text(f"https://gta.fandom.com/api.php?{qs}", timeout=10))
             for page in data.get("query", {}).get("pages", {}).values():
+                page_title = str(page.get("title", ""))
                 thumb = page.get("thumbnail", {}).get("source", "")
-                if thumb and thumb.startswith("https://") and thumb not in urls:
+                if _is_valid_vehicle_thumb(thumb, page_title) and thumb not in urls:
                     urls.append(thumb)
+            if urls:
+                break
         except Exception:
             continue
 
     if not urls:
         try:
             qs = urllib.parse.urlencode(
-                {"action": "query", "list": "search", "srsearch": clean, "format": "json", "srlimit": "2"}
+                {"action": "query", "list": "search", "srsearch": clean, "format": "json", "srlimit": "3"}
             )
             sdata = json.loads(http_get_text(f"https://gta.fandom.com/api.php?{qs}", timeout=10))
             hits = [h.get("title", "") for h in sdata.get("query", {}).get("search", []) if h.get("title")]
@@ -752,8 +776,9 @@ def lookup_gta_wiki_images(name: str) -> list[str]:
                 )
                 pdata = json.loads(http_get_text(f"https://gta.fandom.com/api.php?{pqs}", timeout=10))
                 for page in pdata.get("query", {}).get("pages", {}).values():
+                    page_title = str(page.get("title", ""))
                     thumb = page.get("thumbnail", {}).get("source", "")
-                    if thumb and thumb.startswith("https://") and thumb not in urls:
+                    if _is_valid_vehicle_thumb(thumb, page_title) and thumb not in urls:
                         urls.append(thumb)
         except Exception:
             pass
